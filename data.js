@@ -26,7 +26,7 @@ const MONEY_DATA = {
     { id: "S15", label: "The Royal Mint（英国王立造幣局）公式サイト：ソブリン金貨の仕様（重量7.98g・品位0.916）", url: "https://www.royalmint.com/sovereign/all/1929-George-V-Gold-Sovereign-Melbourne-AU58/" },
     { id: "S16", label: "Numista カタログ「20 Francs - Napoleon I」（N#8249）。量目・品位は1803年の貨幣法（フラン・ジェルミナル）で定められた法定規格", url: "https://en.numista.com/8249" },
     { id: "S17", label: "アメリカ合衆国「1837年貨幣法」（Coinage Act of 1837、合衆国法令集第5巻136ページ、govinfo）。10ドル金貨（イーグル）の量目258グレイン・品位900/1000を規定", url: "https://www.govinfo.gov/content/pkg/STATUTE-5/pdf/STATUTE-5-Pg136.pdf" },
-    { id: "S18", label: "三条信用金庫発行「天明後米1俵価格表」（転載表と照合済み。新潟市「新潟米」情報センター「米一俵価格」ページの転載表で確認。転載表の出典注記には県農業会議所蔵掛軸「米一石価格」（福井県居関久男氏調べ）も併記されている。転載ページは現存せず、Wayback Machineの2008年3月6日のアーカイブで照合）", url: "https://web.archive.org/web/20080306012602/https://niigatamai.info/userimg/10377/kakaku.html" }
+    { id: "S18", label: "三条信用金庫発行「天明後米1俵価格表」（新潟市「新潟米」情報センター「米一俵価格」ページの転載表を、Wayback Machineの2008年3月6日のアーカイブで直接確認し、全58点を全文転写。先行して照合済みの7点とも全一致。転載表の出典注記には県農業会議所蔵掛軸「米一石価格」（福井県居関久男氏調べ）も併記されている。転載ページは現存せず）", url: "https://web.archive.org/web/20080306012602/https://niigatamai.info/userimg/10377/kakaku.html" }
   ],
 
   // 三貨の公定相場（幕府が定めた交換比率。実際の相場は日々変動した）
@@ -260,21 +260,73 @@ const MONEY_DATA = {
     }
   },
 
-  // 米1俵価格の長期系列（v1.3追加）：三条信用金庫「天明後米1俵価格表」に基づく。
-  // 原表は1782〜1977年の約55点の系列だが、本サイトでは転載表との照合が完了した7点のみを収録する。
+  // 米1俵価格の長期系列（v1.3追加、v1.4で全58点に差し替え）：三条信用金庫「天明後米1俵価格表」に基づく。
+  // 転載ページ（新潟市「新潟米」情報センター「米一俵価格」）を Wayback Machine のアーカイブで直接確認し、
+  // 全58点を全文転写した（先行して照合済みの7点とも全一致）。転写の正本は rice_full_transcription.md。
+  // 年号（gengou）は原表の元号省略表記のまま。原表では1782年を「天明元年」とするが、天明元年は厳密には1781年。
   // 原表に1俵の量目（kg）の記載はない（「1俵＝60kg」はWikipediaの文脈によるもので、原表の記載ではない）。
-  // 先頭の年は原表の1782年を採用した（Wikipedia「米価の変遷」は1781年としている）。
   rice_hyo_series: {
     unit_label: "円／俵",
     source: "S18",
     points: [
-      { year: 1782, price_yen: 0.17, era: "江戸" },
-      { year: 1872, price_yen: 0.8, era: "明治" },
-      { year: 1882, price_yen: 2.8, era: "明治" },
-      { year: 1892, price_yen: 2.28, era: "明治" },
-      { year: 1902, price_yen: 4.96, era: "明治" },
-      { year: 1912, price_yen: 8.32, era: "明治" },
-      { year: 1977, price_yen: 17294, era: "昭和" }
+      { year: 1782, gengou: "天明元年", price_yen: 0.17, era: "江戸" },
+      { year: 1784, gengou: "3年", price_yen: 0.22, era: "江戸", event: "大飢饉" },
+      { year: 1787, gengou: "6年", price_yen: 0.22, era: "江戸", event: "大雨洪水" },
+      { year: 1792, gengou: "寛政3年", price_yen: 0.15, era: "江戸" },
+      { year: 1797, gengou: "8年", price_yen: 0.17, era: "江戸" },
+      { year: 1802, gengou: "享和元年", price_yen: 0.17, era: "江戸" },
+      { year: 1807, gengou: "文化3年", price_yen: 0.14, era: "江戸" },
+      { year: 1812, gengou: "8年", price_yen: 0.14, era: "江戸" },
+      { year: 1817, gengou: "13年", price_yen: 0.2, era: "江戸" },
+      { year: 1822, gengou: "文政4年", price_yen: 0.13, era: "江戸" },
+      { year: 1827, gengou: "9年", price_yen: 0.16, era: "江戸" },
+      { year: 1829, gengou: "11年", price_yen: 0.36, era: "江戸", event: "越後地震" },
+      { year: 1830, gengou: "12年", price_yen: 0.39, era: "江戸", event: "江戸大火" },
+      { year: 1832, gengou: "天保2年", price_yen: 0.3, era: "江戸" },
+      { year: 1833, gengou: "3年", price_yen: 0.38, era: "江戸", event: "全国飢饉始まり" },
+      { year: 1837, gengou: "7年", price_yen: 0.6, era: "江戸", event: "諸国飢饉" },
+      { year: 1839, gengou: "9年", price_yen: 0.34, era: "江戸", event: "佐渡百姓騒動" },
+      { year: 1842, gengou: "12年", price_yen: 0.3, era: "江戸" },
+      { year: 1846, gengou: "弘化2年", price_yen: 0.5, era: "江戸", event: "米騒動" },
+      { year: 1847, gengou: "3年", price_yen: 0.35, era: "江戸" },
+      { year: 1852, gengou: "嘉永4年", price_yen: 0.46, era: "江戸" },
+      { year: 1857, gengou: "安政3年", price_yen: 0.32, era: "江戸" },
+      { year: 1862, gengou: "文久元年", price_yen: 0.65, era: "江戸" },
+      { year: 1867, gengou: "慶応3年", price_yen: 1.46, era: "江戸", event: "江戸幕府滅亡" },
+      { year: 1872, gengou: "明治5年", price_yen: 0.8, era: "明治" },
+      { year: 1873, gengou: "6年", price_yen: 1.2, era: "明治", event: "地租改正" },
+      { year: 1877, gengou: "10年", price_yen: 1.34, era: "明治", event: "西南役" },
+      { year: 1882, gengou: "15年", price_yen: 2.8, era: "明治", event: "日本銀行創立" },
+      { year: 1885, gengou: "18年", price_yen: 1.73, era: "明治", event: "内閣制度始る" },
+      { year: 1887, gengou: "20年", price_yen: 1.46, era: "明治" },
+      { year: 1892, gengou: "25年", price_yen: 2.28, era: "明治" },
+      { year: 1894, gengou: "27年", price_yen: 3.66, era: "明治", event: "日清戦争" },
+      { year: 1897, gengou: "30年", price_yen: 4.16, era: "明治" },
+      { year: 1902, gengou: "35年", price_yen: 4.96, era: "明治" },
+      { year: 1904, gengou: "37年", price_yen: 4.36, era: "明治", event: "日露戦争" },
+      { year: 1907, gengou: "40年", price_yen: 4.72, era: "明治" },
+      { year: 1909, gengou: "42年", price_yen: 4, era: "明治", event: "米検査制度" },
+      { year: 1912, gengou: "大正元年", price_yen: 8.32, era: "明治" },
+      { year: 1917, gengou: "6年", price_yen: 6, era: "大正" },
+      { year: 1919, gengou: "8年", price_yen: 10.6, era: "大正", event: "米騒動" },
+      { year: 1922, gengou: "11年", price_yen: 10.2, era: "大正" },
+      { year: 1927, gengou: "昭和2年", price_yen: 10.85, era: "昭和" },
+      { year: 1932, gengou: "7年", price_yen: 8.2, era: "昭和" },
+      { year: 1937, gengou: "12年", price_yen: 12.9, era: "昭和" },
+      { year: 1941, gengou: "16年", price_yen: 16.5, era: "昭和", event: "大東亜戦争" },
+      { year: 1942, gengou: "17年", price_yen: 16.9, era: "昭和" },
+      { year: 1945, gengou: "20年", price_yen: 60, era: "昭和", event: "終戦" },
+      { year: 1947, gengou: "22年", price_yen: 700, era: "昭和" },
+      { year: 1952, gengou: "27年", price_yen: 3000, era: "昭和" },
+      { year: 1957, gengou: "32年", price_yen: 3850, era: "昭和" },
+      { year: 1959, gengou: "34年", price_yen: 3965, era: "昭和", event: "伊勢湾台風" },
+      { year: 1961, gengou: "36年", price_yen: 4289, era: "昭和", event: "農業基本法" },
+      { year: 1962, gengou: "37年", price_yen: 4882, era: "昭和" },
+      { year: 1964, gengou: "39年", price_yen: 5775, era: "昭和", event: "新潟地震" },
+      { year: 1967, gengou: "42年", price_yen: 7677, era: "昭和" },
+      { year: 1970, gengou: "45年", price_yen: 8218, era: "昭和", event: "米生産調整" },
+      { year: 1972, gengou: "47年", price_yen: 9030, era: "昭和" },
+      { year: 1977, gengou: "52年", price_yen: 17294, era: "昭和" }
     ]
   },
 

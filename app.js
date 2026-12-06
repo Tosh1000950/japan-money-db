@@ -494,8 +494,9 @@
       }));
     });
 
-    // 横軸：各データ点の年を目盛りにする
+    // 横軸：各データ点の年を目盛りにする（xTickYears 指定時はその年の点のみ）
     opts.points.forEach((p) => {
+      if (opts.xTickYears && !opts.xTickYears.includes(p.x)) return;
       svg.appendChild(svgEl("text", {
         x: X(p.x), y: m.top + ih + 16, "text-anchor": "middle", class: "chart-tick",
         textContent: `${p.x}`
@@ -1575,7 +1576,10 @@
       );
     }
 
-    // ---- 米1俵価格の長期推移（v1.3追加） ----
+    // ---- 米1俵価格の長期推移（v1.3追加、v1.4で全58点に差し替え） ----
+    // グラフの値ラベルは主な点のみ（全点の値は下の表に掲載）。横軸の目盛りも間引く。
+    const HYO_LABEL_YEARS = [1782, 1837, 1867, 1882, 1912, 1945, 1947, 1952, 1977];
+    const HYO_TICK_YEARS = [1782, 1822, 1862, 1902, 1927, 1952, 1977];
     const hyo = data.rice_hyo_series;
     if (hyo) {
       const hyoTbody = document.getElementById("rice-hyo-tbody");
@@ -1585,10 +1589,12 @@
           hyoTbody.appendChild(
             el("tr", {}, [
               el("td", { className: "num", textContent: `${p.year}年` }),
+              el("td", { className: "nowrap", textContent: p.gengou || "" }),
               el("td", { className: "nowrap", textContent: p.era }),
               el("td", { className: "num" }, [
                 el("strong", { textContent: `${formatHyoPrice(p.price_yen)} 円` })
               ]),
+              el("td", { textContent: p.event || "" }),
               el("td", { className: "nowrap" }, [makeSourceLink(hyo.source)])
             ])
           );
@@ -1622,11 +1628,14 @@
               { from: 1926, to: 1977, label: "昭和" }
             ],
             color: "#3d7a44",
+            xTickYears: HYO_TICK_YEARS,
             points: hyo.points.map((p) => ({
               x: p.year,
               y: p.price_yen,
-              pointLabel: formatHyoPrice(p.price_yen),
-              labelBelow: p.year === 1892 || p.year === 1977,
+              pointLabel: HYO_LABEL_YEARS.includes(p.year)
+                ? formatHyoPrice(p.price_yen)
+                : undefined,
+              labelBelow: p.year === 1945 || p.year === 1947,
               labelAnchor:
                 p.year === 1782 ? "start" : p.year === 1977 ? "end" : "middle"
             }))
@@ -1636,7 +1645,7 @@
         if (hyoSrc) {
           hyoSrc.appendChild(
             document.createTextNode(
-              "横軸は西暦年に比例しています。原表は約55点の系列ですが、本サイトでは転載表との照合が完了した7点のみを結んでいます（点と点の間は直線でつないでおり、その間の実際の値動きを示すものではありません）。時代区分は年単位の目安です。"
+              "横軸は西暦年に比例しています。原表の全58点を結んでいます（点と点の間は直線でつないでおり、その間の実際の値動きを示すものではありません）。点が密なため、グラフの値ラベルと横軸の目盛りは主な点のみに間引いて表示しています（全点の値は下の表をご覧ください）。時代区分は年単位の目安です。"
             )
           );
           hyoSrc.appendChild(makeSourceLinksInline([hyo.source]));
