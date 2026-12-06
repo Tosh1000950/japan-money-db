@@ -25,7 +25,8 @@ const MONEY_DATA = {
     { id: "S14", label: "前田淳「幕末の通貨混乱の経緯とメカニズム ―裁定取引の観点からの再考―」北九州市立大学『商経論集』第59巻合併号（2025年）", url: "https://kitakyu.repo.nii.ac.jp/record/2000393/files/%28SR00591234MJ%29%E5%89%8D%E7%94%B0%E6%B7%B3.pdf" },
     { id: "S15", label: "The Royal Mint（英国王立造幣局）公式サイト：ソブリン金貨の仕様（重量7.98g・品位0.916）", url: "https://www.royalmint.com/sovereign/all/1929-George-V-Gold-Sovereign-Melbourne-AU58/" },
     { id: "S16", label: "Numista カタログ「20 Francs - Napoleon I」（N#8249）。量目・品位は1803年の貨幣法（フラン・ジェルミナル）で定められた法定規格", url: "https://en.numista.com/8249" },
-    { id: "S17", label: "アメリカ合衆国「1837年貨幣法」（Coinage Act of 1837、合衆国法令集第5巻136ページ、govinfo）。10ドル金貨（イーグル）の量目258グレイン・品位900/1000を規定", url: "https://www.govinfo.gov/content/pkg/STATUTE-5/pdf/STATUTE-5-Pg136.pdf" }
+    { id: "S17", label: "アメリカ合衆国「1837年貨幣法」（Coinage Act of 1837、合衆国法令集第5巻136ページ、govinfo）。10ドル金貨（イーグル）の量目258グレイン・品位900/1000を規定", url: "https://www.govinfo.gov/content/pkg/STATUTE-5/pdf/STATUTE-5-Pg136.pdf" },
+    { id: "S18", label: "三条信用金庫発行「天明後米1俵価格表」（転載表と照合済み。新潟市「新潟米」情報センター「米一俵価格」ページの転載表で確認。転載表の出典注記には県農業会議所蔵掛軸「米一石価格」（福井県居関久男氏調べ）も併記されている。転載ページは現存せず、Wayback Machineの2008年3月6日のアーカイブで照合）", url: "https://web.archive.org/web/20080306012602/https://niigatamai.info/userimg/10377/kakaku.html" }
   ],
 
   // 三貨の公定相場（幕府が定めた交換比率。実際の相場は日々変動した）
@@ -257,6 +258,24 @@ const MONEY_DATA = {
         { item: "大工賃金", values: [100, 100, 100, 108.4, 120, 133.4, 148.4, 153.8, 162.6, 166.6, 165, 170, 162.6, 175, 195, 200] }
       ]
     }
+  },
+
+  // 米1俵価格の長期系列（v1.3追加）：三条信用金庫「天明後米1俵価格表」に基づく。
+  // 原表は1782〜1977年の約55点の系列だが、本サイトでは転載表との照合が完了した7点のみを収録する。
+  // 原表に1俵の量目（kg）の記載はない（「1俵＝60kg」はWikipediaの文脈によるもので、原表の記載ではない）。
+  // 先頭の年は原表の1782年を採用した（Wikipedia「米価の変遷」は1781年としている）。
+  rice_hyo_series: {
+    unit_label: "円／俵",
+    source: "S18",
+    points: [
+      { year: 1782, price_yen: 0.17, era: "江戸" },
+      { year: 1872, price_yen: 0.8, era: "明治" },
+      { year: 1882, price_yen: 2.8, era: "明治" },
+      { year: 1892, price_yen: 2.28, era: "明治" },
+      { year: 1902, price_yen: 4.96, era: "明治" },
+      { year: 1912, price_yen: 8.32, era: "明治" },
+      { year: 1977, price_yen: 17294, era: "昭和" }
+    ]
   },
 
   // 現代の基準価格（計算機の初期値）。公的統計に基づくものと、仮置き（provisional）を区別する

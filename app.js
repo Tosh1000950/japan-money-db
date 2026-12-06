@@ -34,6 +34,12 @@
     }).format(Math.round(value));
   }
 
+  // 米1俵価格の表示（100円未満は小数2桁まで、以上は整数・桁区切り）
+  function formatHyoPrice(value) {
+    if (!Number.isFinite(value)) return "—";
+    return value < 100 ? formatNumber(value, 2, 2) : formatNumber(value);
+  }
+
   function sanitizeNonNegative(val, fallback = 0) {
     const num = Number(val);
     if (!Number.isFinite(num) || num < 0) return fallback;
@@ -426,6 +432,94 @@
         textContent: item.display
       }));
     });
+    return svg;
+  }
+
+  // 対数スケールの折れ線グラフ（v1.3追加）。価格のように桁が大きく変わる長期系列用。
+  // opts: {xMin, xMax, logMin, logMax, yTicks: [{v, label}], eras: [{from, to, label}],
+  //        points: [{x, y, pointLabel?, labelBelow?, labelAnchor?}], color, yUnit, ariaLabel}
+  function buildLogLineChart(opts) {
+    const W = 720;
+    const H = 360;
+    const m = { top: opts.yUnit ? 26 : 14, right: 18, bottom: 40, left: 54 };
+    const iw = W - m.left - m.right;
+    const ih = H - m.top - m.bottom;
+    const X = (v) => m.left + ((v - opts.xMin) / (opts.xMax - opts.xMin)) * iw;
+    const Y = (v) =>
+      m.top + ih - ((Math.log10(v) - opts.logMin) / (opts.logMax - opts.logMin)) * ih;
+
+    const svg = svgEl("svg", {
+      class: "svg-chart",
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": opts.ariaLabel || ""
+    });
+
+    if (opts.yUnit) {
+      svg.appendChild(svgEl("text", { x: m.left, y: 14, class: "chart-unit", textContent: opts.yUnit }));
+    }
+
+    // 時代区分の帯（1つおきに薄く塗る）と区切り線・時代名
+    if (opts.eras) {
+      opts.eras.forEach((era, i) => {
+        if (i % 2 === 1) {
+          svg.appendChild(svgEl("rect", {
+            x: X(era.from), y: m.top,
+            width: Math.max(X(era.to) - X(era.from), 0), height: ih,
+            fill: "rgba(184, 138, 50, 0.08)"
+          }));
+        }
+        if (i > 0) {
+          svg.appendChild(svgEl("line", {
+            x1: X(era.from), x2: X(era.from), y1: m.top, y2: m.top + ih,
+            class: "chart-grid"
+          }));
+        }
+        svg.appendChild(svgEl("text", {
+          x: (X(era.from) + X(era.to)) / 2, y: m.top + 15,
+          "text-anchor": "middle", class: "chart-tick",
+          textContent: era.label
+        }));
+      });
+    }
+
+    opts.yTicks.forEach((t) => {
+      svg.appendChild(svgEl("line", {
+        x1: m.left, x2: m.left + iw, y1: Y(t.v), y2: Y(t.v),
+        class: t.v === 1 ? "chart-axis" : "chart-grid"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: m.left - 7, y: Y(t.v) + 4, "text-anchor": "end", class: "chart-tick",
+        textContent: t.label
+      }));
+    });
+
+    // 横軸：各データ点の年を目盛りにする
+    opts.points.forEach((p) => {
+      svg.appendChild(svgEl("text", {
+        x: X(p.x), y: m.top + ih + 16, "text-anchor": "middle", class: "chart-tick",
+        textContent: `${p.x}`
+      }));
+    });
+
+    const pts = opts.points
+      .map((p) => `${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`)
+      .join(" ");
+    svg.appendChild(svgEl("polyline", {
+      points: pts, fill: "none", stroke: opts.color, "stroke-width": 2,
+      "stroke-linejoin": "round", "stroke-linecap": "round"
+    }));
+    opts.points.forEach((p) => {
+      svg.appendChild(svgEl("circle", { cx: X(p.x), cy: Y(p.y), r: 3.4, fill: opts.color }));
+      if (p.pointLabel) {
+        svg.appendChild(svgEl("text", {
+          x: X(p.x), y: p.labelBelow ? Y(p.y) + 18 : Y(p.y) - 9,
+          "text-anchor": p.labelAnchor || "middle", class: "chart-point-label",
+          textContent: p.pointLabel
+        }));
+      }
+    });
+
     return svg;
   }
 
@@ -1479,6 +1573,75 @@
         350,
         [0, 100, 200, 300]
       );
+    }
+
+    // ---- 米1俵価格の長期推移（v1.3追加） ----
+    const hyo = data.rice_hyo_series;
+    if (hyo) {
+      const hyoTbody = document.getElementById("rice-hyo-tbody");
+      if (hyoTbody) {
+        hyoTbody.innerHTML = "";
+        hyo.points.forEach((p) => {
+          hyoTbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "num", textContent: `${p.year}年` }),
+              el("td", { className: "nowrap", textContent: p.era }),
+              el("td", { className: "num" }, [
+                el("strong", { textContent: `${formatHyoPrice(p.price_yen)} 円` })
+              ]),
+              el("td", { className: "nowrap" }, [makeSourceLink(hyo.source)])
+            ])
+          );
+        });
+      }
+
+      const hyoChart = document.getElementById("rice-hyo-chart");
+      if (hyoChart) {
+        hyoChart.innerHTML = "";
+        hyoChart.appendChild(
+          buildLogLineChart({
+            xMin: 1782,
+            xMax: 1977,
+            logMin: -1,
+            logMax: 5,
+            yTicks: [
+              { v: 0.1, label: "0.1" },
+              { v: 1, label: "1" },
+              { v: 10, label: "10" },
+              { v: 100, label: "100" },
+              { v: 1000, label: "1,000" },
+              { v: 10000, label: "10,000" },
+              { v: 100000, label: "100,000" }
+            ],
+            yUnit: "米1俵の価格（円）― 縦軸は対数目盛（1目盛で10倍）",
+            ariaLabel: "米1俵価格の長期推移（1782〜1977年）の折れ線グラフ",
+            eras: [
+              { from: 1782, to: 1868, label: "江戸" },
+              { from: 1868, to: 1912, label: "明治" },
+              { from: 1912, to: 1926, label: "大正" },
+              { from: 1926, to: 1977, label: "昭和" }
+            ],
+            color: "#3d7a44",
+            points: hyo.points.map((p) => ({
+              x: p.year,
+              y: p.price_yen,
+              pointLabel: formatHyoPrice(p.price_yen),
+              labelBelow: p.year === 1892 || p.year === 1977,
+              labelAnchor:
+                p.year === 1782 ? "start" : p.year === 1977 ? "end" : "middle"
+            }))
+          })
+        );
+        const hyoSrc = document.getElementById("rice-hyo-chart-source");
+        if (hyoSrc) {
+          hyoSrc.appendChild(
+            document.createTextNode(
+              "横軸は西暦年に比例しています。原表は約55点の系列ですが、本サイトでは転載表との照合が完了した7点のみを結んでいます（点と点の間は直線でつないでおり、その間の実際の値動きを示すものではありません）。時代区分は年単位の目安です。"
+            )
+          );
+          hyoSrc.appendChild(makeSourceLinksInline([hyo.source]));
+        }
+      }
     }
   }
 
