@@ -15,6 +15,7 @@
     { id: "index", href: "index.html", label: "購買力計算機" },
     { id: "coins", href: "coins.html", label: "貨幣の仕様と重さ" },
     { id: "prices", href: "prices.html", label: "物価・賃金・相場" },
+    { id: "medieval", href: "medieval.html", label: "中世の物価と賃金" },
     { id: "sources", href: "sources.html", label: "出典と解説" }
   ];
 
@@ -520,6 +521,110 @@
         }));
       }
     });
+
+    return svg;
+  }
+
+  // 階段グラフ（v1.5追加）。20年平均のような「区間」データを、年々の値と誤読されないよう
+  // 区間ごとに水平な線分で描き、区間の境目で段が変わる形にする。
+  // series: [{label, color, intervals: [{start, end, y, label?}]}]
+  // opts: {xMin, xMax, yMin, yMax, yTicks, xTicks: [{v, label}], yUnit, endLabels, ariaLabel}
+  function buildStepChart(opts) {
+    const W = 720;
+    const H = 330;
+    const m = { top: opts.yUnit ? 26 : 14, right: opts.endLabels ? 110 : 18, bottom: 40, left: 46 };
+    const iw = W - m.left - m.right;
+    const ih = H - m.top - m.bottom;
+    const X = (v) => m.left + ((v - opts.xMin) / (opts.xMax - opts.xMin)) * iw;
+    const Y = (v) => m.top + ih - ((v - opts.yMin) / (opts.yMax - opts.yMin)) * ih;
+
+    const svg = svgEl("svg", {
+      class: "svg-chart",
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": opts.ariaLabel || ""
+    });
+
+    if (opts.yUnit) {
+      svg.appendChild(svgEl("text", { x: m.left, y: 14, class: "chart-unit", textContent: opts.yUnit }));
+    }
+
+    opts.yTicks.forEach((t) => {
+      svg.appendChild(svgEl("line", {
+        x1: m.left, x2: m.left + iw, y1: Y(t), y2: Y(t),
+        class: t === opts.yMin ? "chart-axis" : "chart-grid"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: m.left - 7, y: Y(t) + 4, "text-anchor": "end", class: "chart-tick",
+        textContent: formatNumber(t)
+      }));
+    });
+
+    opts.xTicks.forEach((t) => {
+      svg.appendChild(svgEl("text", {
+        x: X(t.v), y: m.top + ih + 16, "text-anchor": "middle", class: "chart-tick",
+        textContent: t.label
+      }));
+    });
+
+    const endLabelQueue = [];
+    opts.series.forEach((s) => {
+      let d = "";
+      s.intervals.forEach((iv, i) => {
+        if (i === 0) {
+          d = `M ${X(iv.start).toFixed(1)} ${Y(iv.y).toFixed(1)}`;
+        } else {
+          // 区間の境目で縦に段を変える（start は前区間の end と一致する前提）
+          d += ` L ${X(iv.start).toFixed(1)} ${Y(iv.y).toFixed(1)}`;
+        }
+        d += ` L ${X(iv.end).toFixed(1)} ${Y(iv.y).toFixed(1)}`;
+      });
+      svg.appendChild(svgEl("path", {
+        d, fill: "none", stroke: s.color, "stroke-width": 2,
+        "stroke-linejoin": "round", "stroke-linecap": "round"
+      }));
+      s.intervals.forEach((iv) => {
+        const midX = (X(iv.start) + X(iv.end)) / 2;
+        svg.appendChild(svgEl("circle", { cx: midX, cy: Y(iv.y), r: 2.4, fill: s.color }));
+        if (iv.label) {
+          svg.appendChild(svgEl("text", {
+            x: midX, y: Y(iv.y) - 8, "text-anchor": "middle", class: "chart-point-label",
+            textContent: iv.label
+          }));
+        }
+      });
+      if (opts.endLabels && s.intervals.length > 0) {
+        const last = s.intervals[s.intervals.length - 1];
+        endLabelQueue.push({ x: X(last.end) + 8, y: Y(last.y), color: s.color, text: `${s.label} ${formatNumber(last.y, 1)}` });
+      }
+    });
+
+    // 終端ラベルの重なり回避（buildLineChartと同じ処理）
+    if (endLabelQueue.length > 0) {
+      const sorted = endLabelQueue.slice().sort((a, b) => a.y - b.y);
+      const minGap = 13;
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i].y < sorted[i - 1].y + minGap) {
+          sorted[i].y = sorted[i - 1].y + minGap;
+        }
+      }
+      const maxY = m.top + ih;
+      if (sorted[sorted.length - 1].y > maxY) {
+        let overflow = sorted[sorted.length - 1].y - maxY;
+        for (let i = sorted.length - 1; i >= 0 && overflow > 0; i--) {
+          const shift = Math.min(overflow, i === 0 ? overflow : Math.max(0, sorted[i].y - minGap - (i > 0 ? sorted[i - 1].y : m.top)));
+          sorted[i].y -= shift;
+          overflow -= shift;
+        }
+      }
+      sorted.forEach((l) => {
+        svg.appendChild(svgEl("text", {
+          x: l.x, y: l.y + 4, class: "chart-end-label",
+          fill: l.color,
+          textContent: l.text
+        }));
+      });
+    }
 
     return svg;
   }
@@ -1655,7 +1760,205 @@
   }
 
   // =========================================================
-  // 4. 出典と解説ページ（sources.html）
+  // 4. 中世ページ（medieval.html）: 京都・畿内の米価と賃金（v1.5追加）
+  // このページでは円換算をしない。購買力は「日当で米が何kg買えたか」で示す。
+  // =========================================================
+  function initMedievalPage(data) {
+    document.title = `中世の物価と賃金 | ${data.meta.title}`;
+
+    const fmt1 = (v) => (v === null || v === undefined ? "―" : formatNumber(v, 1));
+
+    // ---- 米価の長期推移（20年平均・区間データのため階段グラフ） ----
+    const rp = data.medieval_rice_price_20yr;
+    if (rp) {
+      const chartEl = document.getElementById("medieval-rice-price-chart");
+      if (chartEl) {
+        chartEl.innerHTML = "";
+        const LABEL_PERIODS = ["1240〜59年", "1280〜99年", "1520〜39年", "1580〜99年"];
+        chartEl.appendChild(
+          buildStepChart({
+            xMin: 1240,
+            xMax: 1600,
+            yMin: 0,
+            yMax: 15,
+            yTicks: [0, 5, 10, 15],
+            yUnit: "米価（文／升）― 20年平均",
+            ariaLabel: "中世・京都の米価の長期推移（1240〜1599年、20年平均）の階段グラフ",
+            xTicks: [1240, 1300, 1360, 1420, 1480, 1540, 1600].map((y) => ({ v: y, label: `${y}` })),
+            series: [
+              {
+                label: "合成・京都米価",
+                color: "#3d7a44",
+                intervals: rp.intervals.map((iv) => ({
+                  start: iv.start,
+                  end: iv.end,
+                  y: iv.composite,
+                  label: LABEL_PERIODS.includes(iv.period) ? formatNumber(iv.composite, 1) : undefined
+                }))
+              }
+            ]
+          })
+        );
+        const srcEl = document.getElementById("medieval-rice-price-source");
+        if (srcEl) {
+          srcEl.appendChild(
+            document.createTextNode(
+              "各区間は20年間の平均値です。年々の値ではないため、区間ごとに水平な線分で描き、境目で段が変わる階段グラフにしています（主な区間にだけ値を表示しています。全区間の値は下の表をご覧ください）。合成系列は、東寺・矢野家文書、歴博データベース、山城・大和の3系統の系列を論文が合成したものです。"
+            )
+          );
+          srcEl.appendChild(makeSourceLinksInline([rp.source]));
+        }
+      }
+
+      const rpTbody = document.getElementById("medieval-rice-price-tbody");
+      if (rpTbody) {
+        rpTbody.innerHTML = "";
+        rp.intervals.forEach((iv) => {
+          rpTbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: iv.period })
+              ]),
+              el("td", { className: "num" }, [
+                el("strong", { textContent: `${fmt1(iv.composite)} 文／升` })
+              ]),
+              el("td", { className: "num", textContent: fmt1(iv.ty) }),
+              el("td", { className: "num", textContent: fmt1(iv.rh) }),
+              el("td", { className: "num", textContent: fmt1(iv.yy) }),
+              el("td", { className: "nowrap" }, [makeSourceLink(rp.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // ---- 大工の日当（個別記録27件） ----
+    const cw = data.medieval_carpenter_wages;
+    if (cw) {
+      const cwTbody = document.getElementById("medieval-carpenter-tbody");
+      if (cwTbody) {
+        cwTbody.innerHTML = "";
+        cw.records.forEach((r) => {
+          cwTbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "num", textContent: `${r.year}年` }),
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: r.wage })
+              ]),
+              el("td", { className: "nowrap", textContent: r.payment }),
+              el("td", { className: "nowrap", textContent: r.temple }),
+              el("td", { className: "nowrap", textContent: r.area }),
+              el("td", { className: "nowrap" }, [makeSourceLink(cw.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // ---- 職種別・技能別の賃金水準 ----
+    const wc = data.medieval_wage_clusters;
+    if (wc) {
+      const wcTbody = document.getElementById("medieval-clusters-tbody");
+      if (wcTbody) {
+        wcTbody.innerHTML = "";
+        wc.items.forEach((it) => {
+          wcTbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: it.job })
+              ]),
+              el("td", { textContent: it.wage }),
+              el("td", { textContent: it.basis }),
+              el("td", { className: "nowrap", textContent: it.period_area }),
+              el("td", { className: "nowrap" }, [makeSourceLink(wc.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // ---- 日当で米が何kg買えたか（20年平均・階段グラフ） ----
+    const rw = data.medieval_rice_wages_20yr;
+    if (rw) {
+      const chartEl = document.getElementById("medieval-rice-wages-chart");
+      if (chartEl) {
+        chartEl.innerHTML = "";
+        const toIntervals = (key) =>
+          rw.intervals.map((iv) => ({ start: iv.start, end: iv.end, y: iv[key] }));
+        chartEl.appendChild(
+          buildStepChart({
+            xMin: 1260,
+            xMax: 1600,
+            yMin: 0,
+            yMax: 20,
+            yTicks: [0, 5, 10, 15, 20],
+            yUnit: "日当で買えた米（kg／日）― 20年平均",
+            endLabels: true,
+            ariaLabel: "中世の日当で買えた米の量（1260〜1599年、20年平均）の階段グラフ",
+            xTicks: [1260, 1320, 1380, 1440, 1500, 1560, 1600].map((y) => ({ v: y, label: `${y}` })),
+            series: [
+              { label: "大工", color: SERIES_COLORS[0], intervals: toIntervals("carpenter") },
+              { label: "半熟練", color: SERIES_COLORS[1], intervals: toIntervals("semi") },
+              { label: "非熟練", color: SERIES_COLORS[2], intervals: toIntervals("unskilled") }
+            ]
+          })
+        );
+        const srcEl = document.getElementById("medieval-rice-wages-source");
+        if (srcEl) {
+          srcEl.appendChild(
+            document.createTextNode(
+              "標準の名目賃金（大工100〜110文、半熟練50文、非熟練10文）を合成米価系列で割って米に換算した、論文の推計値です（1升＝約0.9405kgで換算）。各区間は20年間の平均値のため階段グラフで示しています。論文の表は1380〜99年の行を「1380-1299」と印字していますが、前後の区間から誤植と判断できるため、ここでは1380〜99年として掲載しています。"
+            )
+          );
+          srcEl.appendChild(makeSourceLinksInline([rw.source]));
+        }
+      }
+
+      const rwTbody = document.getElementById("medieval-rice-wages-tbody");
+      if (rwTbody) {
+        rwTbody.innerHTML = "";
+        rw.intervals.forEach((iv) => {
+          rwTbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: iv.period })
+              ]),
+              el("td", { className: "num", textContent: `${fmt1(iv.carpenter)} kg` }),
+              el("td", { className: "num", textContent: `${fmt1(iv.semi)} kg` }),
+              el("td", { className: "num", textContent: `${fmt1(iv.unskilled)} kg` }),
+              el("td", { className: "num", textContent: `${fmt1(iv.avg_su)} kg` }),
+              el("td", { className: "num", textContent: `${fmt1(iv.premium)} 倍` }),
+              el("td", { className: "nowrap" }, [makeSourceLink(rw.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // ---- 記録の断片（エピソード） ----
+    const ep = data.medieval_episodes;
+    if (ep) {
+      const epList = document.getElementById("medieval-episodes-list");
+      if (epList) {
+        epList.innerHTML = "";
+        ep.items.forEach((it) => {
+          epList.appendChild(
+            el("li", {}, [
+              el("strong", { textContent: `${it.year}年：` }),
+              document.createTextNode(it.text)
+            ])
+          );
+        });
+        const epSrc = document.getElementById("medieval-episodes-source");
+        if (epSrc) {
+          epSrc.appendChild(makeSourceLinksInline([ep.source]));
+        }
+      }
+    }
+  }
+
+  // =========================================================
+  // 5. 出典と解説ページ（sources.html）
   // =========================================================
   function initSourcesPage(data) {
     document.title = `出典と解説 | ${data.meta.title}`;
@@ -1732,6 +2035,8 @@
       initCoinsPage(MONEY_DATA);
     } else if (page === "prices") {
       initPricesPage(MONEY_DATA);
+    } else if (page === "medieval") {
+      initMedievalPage(MONEY_DATA);
     } else if (page === "sources") {
       initSourcesPage(MONEY_DATA);
     }

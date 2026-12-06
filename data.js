@@ -4,7 +4,7 @@
 const MONEY_DATA = {
   meta: {
     title: "両・文・匁 ― 日本史購買力データベース",
-    coverage: "江戸時代（主に18世紀〜19世紀前半）を中心に、明治の賃金・価格事例と、新貨条例による「円」への接続まで",
+    coverage: "中世（1240〜1600年・京都畿内）の米価と賃金、江戸時代（主に18世紀〜19世紀前半）を中心に、明治の賃金・価格事例と、新貨条例による「円」への接続まで",
     note: "価格は「ある時点・ある場所」の事例です。時期・場所で大きく変わります。"
   },
 
@@ -26,7 +26,9 @@ const MONEY_DATA = {
     { id: "S15", label: "The Royal Mint（英国王立造幣局）公式サイト：ソブリン金貨の仕様（重量7.98g・品位0.916）", url: "https://www.royalmint.com/sovereign/all/1929-George-V-Gold-Sovereign-Melbourne-AU58/" },
     { id: "S16", label: "Numista カタログ「20 Francs - Napoleon I」（N#8249）。量目・品位は1803年の貨幣法（フラン・ジェルミナル）で定められた法定規格", url: "https://en.numista.com/8249" },
     { id: "S17", label: "アメリカ合衆国「1837年貨幣法」（Coinage Act of 1837、合衆国法令集第5巻136ページ、govinfo）。10ドル金貨（イーグル）の量目258グレイン・品位900/1000を規定", url: "https://www.govinfo.gov/content/pkg/STATUTE-5/pdf/STATUTE-5-Pg136.pdf" },
-    { id: "S18", label: "三条信用金庫発行「天明後米1俵価格表」（新潟市「新潟米」情報センター「米一俵価格」ページの転載表を、Wayback Machineの2008年3月6日のアーカイブで直接確認し、全58点を全文転写。先行して照合済みの7点とも全一致。転載表の出典注記には県農業会議所蔵掛軸「米一石価格」（福井県居関久男氏調べ）も併記されている。転載ページは現存せず）", url: "https://web.archive.org/web/20080306012602/https://niigatamai.info/userimg/10377/kakaku.html" }
+    { id: "S18", label: "三条信用金庫発行「天明後米1俵価格表」（新潟市「新潟米」情報センター「米一俵価格」ページの転載表を、Wayback Machineの2008年3月6日のアーカイブで直接確認し、全58点を全文転写。先行して照合済みの7点とも全一致。転載表の出典注記には県農業会議所蔵掛軸「米一石価格」（福井県居関久男氏調べ）も併記されている。転載ページは現存せず）", url: "https://web.archive.org/web/20080306012602/https://niigatamai.info/userimg/10377/kakaku.html" },
+    { id: "S19", label: "Jean-Pascal Bassino, Kyoji Fukao, Masanori Takashima, “Rice Price, Grain Wages of Carpenters, and Skill Premium in Kyoto ca. 1260-1600: A Comparison with London, Florence, Istanbul, and Cairo”, Asian Historical Economics Conference, Tsinghua University, Beijing, 19–21 May 2010（学会発表論文。京都の米価系列は東寺・矢野家文書、国立歴史民俗博物館「古代・中世都市生活史（物価）データベース」、京都大学近世物価史研究会『15〜17世紀における物価変動の研究』（1962年）の3系統を合成したもの）", url: "https://ahes.ier.hit-u.ac.jp/ahec_beijing/papers/may20_no19.pdf" },
+    { id: "S20", label: "Jean-Pascal Bassino, Stephen Broadberry, Kyoji Fukao, Bishnupriya Gupta, Masanori Takashima, “Japan and the Great Divergence, 730–1874”, Explorations in Economic History 72 (2019), pp. 1–22（S19と同一データ系列の典拠と賃金クラスターを再確認した査読誌掲載版。リンク先は一橋大学CEIワーキングペーパー No. 2018-13）", url: "https://cei.ier.hit-u.ac.jp/Japanese/wp2018-13.pdf" }
   ],
 
   // 三貨の公定相場（幕府が定めた交換比率。実際の相場は日々変動した）
@@ -327,6 +329,119 @@ const MONEY_DATA = {
       { year: 1970, gengou: "45年", price_yen: 8218, era: "昭和", event: "米生産調整" },
       { year: 1972, gengou: "47年", price_yen: 9030, era: "昭和" },
       { year: 1977, gengou: "52年", price_yen: 17294, era: "昭和" }
+    ]
+  },
+
+  // 中世の米価（v1.5追加）：京都・合成系列の20年平均（文／升）。出典S19 Table 2
+  // ty=東寺・矢野家文書系列、rh=歴博DB系列、yy=山城・大和系列、composite=合成した京都米価系列（掲載の本体）
+  // 1240〜1359年の合成値はRHをTY/RH比1.34で上方調整、1360〜1559年はTYを基礎にRHで欠測補完、1560〜1600年はYY系列で延長
+  medieval_rice_price_20yr: {
+    source: "S19",
+    unit: "文／升",
+    intervals: [
+      { period: "1240〜59年", start: 1240, end: 1260, ty: null, rh: 6.1, ratio: null, yy: null, composite: 8.2 },
+      { period: "1260〜79年", start: 1260, end: 1280, ty: null, rh: 9.2, ratio: null, yy: null, composite: 12.4 },
+      { period: "1280〜99年", start: 1280, end: 1300, ty: null, rh: 10.3, ratio: null, yy: null, composite: 13.8 },
+      { period: "1300〜19年", start: 1300, end: 1320, ty: null, rh: 8.9, ratio: null, yy: null, composite: 12.0 },
+      { period: "1320〜39年", start: 1320, end: 1340, ty: null, rh: 7.4, ratio: null, yy: null, composite: 10.0 },
+      { period: "1340〜59年", start: 1340, end: 1360, ty: null, rh: 8.4, ratio: null, yy: null, composite: 11.2 },
+      { period: "1360〜79年", start: 1360, end: 1380, ty: 9.5, rh: 6.9, ratio: 1.34, yy: null, composite: 9.4 },
+      { period: "1380〜99年", start: 1380, end: 1400, ty: 7.8, rh: 7.2, ratio: 1.03, yy: null, composite: 7.7 },
+      { period: "1400〜19年", start: 1400, end: 1420, ty: 10.5, rh: 8.8, ratio: 1.11, yy: null, composite: 10.4 },
+      { period: "1420〜39年", start: 1420, end: 1440, ty: 11.6, rh: 10.4, ratio: 1.06, yy: null, composite: 11.4 },
+      { period: "1440〜59年", start: 1440, end: 1460, ty: 10.5, rh: 9.2, ratio: 1.12, yy: null, composite: 10.3 },
+      { period: "1460〜79年", start: 1460, end: 1480, ty: 7.7, rh: 8.4, ratio: 0.88, yy: 10.2, composite: 7.4 },
+      { period: "1480〜99年", start: 1480, end: 1500, ty: 7.4, rh: 8.8, ratio: 0.98, yy: 9.7, composite: 7.5 },
+      { period: "1500〜19年", start: 1500, end: 1520, ty: 6.1, rh: 6.2, ratio: 1.01, yy: 7.8, composite: 6.2 },
+      { period: "1520〜39年", start: 1520, end: 1540, ty: 5.5, rh: 5.7, ratio: 0.93, yy: 14.6, composite: 5.3 },
+      { period: "1540〜59年", start: 1540, end: 1560, ty: 5.4, rh: 4.8, ratio: 1.05, yy: 12.7, composite: 5.3 },
+      { period: "1560〜79年", start: 1560, end: 1580, ty: null, rh: 6.8, ratio: null, yy: 7.8, composite: 6.2 },
+      { period: "1580〜99年", start: 1580, end: 1600, ty: null, rh: null, ratio: null, yy: 9.9, composite: 10.0 }
+    ]
+  },
+
+  // 中世の大工の日当（v1.5追加）：個別記録27件。出典S19 Table 3（典拠はEndo 1956、Tanaka 2007）
+  medieval_carpenter_wages: {
+    source: "S19",
+    records: [
+      { year: 1232, wage: "6升", payment: "米", temple: "春日社", area: "奈良" },
+      { year: 1309, wage: "100文", payment: "銅銭", temple: "海龍王寺", area: "奈良" },
+      { year: 1419, wage: "100文", payment: "銅銭", temple: "香取社", area: "千葉" },
+      { year: 1422, wage: "100文", payment: "銅銭", temple: "高野山", area: "和歌山" },
+      { year: 1443, wage: "111文", payment: "銅銭", temple: "高野山", area: "和歌山" },
+      { year: 1445, wage: "100文", payment: "銅銭", temple: "高野山", area: "和歌山" },
+      { year: 1458, wage: "100文", payment: "銅銭", temple: "高野山", area: "和歌山" },
+      { year: 1459, wage: "100文", payment: "銅銭", temple: "賀茂社", area: "京都" },
+      { year: 1459, wage: "110文", payment: "銅銭", temple: "祇園社", area: "京都" },
+      { year: 1464, wage: "100文", payment: "銅銭", temple: "高野山", area: "和歌山" },
+      { year: 1496, wage: "100文", payment: "銅銭", temple: "麟祥院", area: "京都" },
+      { year: 1497, wage: "110文", payment: "銅銭", temple: "祇園社", area: "京都" },
+      { year: 1498, wage: "100〜105文", payment: "銅銭", temple: "麟祥院", area: "京都" },
+      { year: 1498, wage: "100文", payment: "銅銭", temple: "大徳寺", area: "京都" },
+      { year: 1506, wage: "100〜105文", payment: "銅銭", temple: "麟祥院", area: "京都" },
+      { year: 1517, wage: "105文", payment: "銅銭", temple: "麟祥院", area: "京都" },
+      { year: 1521, wage: "110文", payment: "銅銭", temple: "麟祥院", area: "京都" },
+      { year: 1525, wage: "115文", payment: "銅銭", temple: "大徳寺", area: "京都" },
+      { year: 1526, wage: "115文", payment: "銅銭", temple: "大徳寺", area: "京都" },
+      { year: 1545, wage: "80文＋1.3升", payment: "銅銭＋米", temple: "大徳寺", area: "京都" },
+      { year: 1548, wage: "110文", payment: "銅銭", temple: "麟祥院", area: "京都" },
+      { year: 1566, wage: "80文＋1.2升", payment: "銅銭＋米", temple: "大徳寺", area: "京都" },
+      { year: 1568, wage: "80〜81文＋1.5升", payment: "銅銭＋米", temple: "大徳寺", area: "京都" },
+      { year: 1587, wage: "10升", payment: "米", temple: "大徳寺", area: "京都" },
+      { year: 1592, wage: "111文", payment: "銅銭", temple: "大徳寺", area: "京都" },
+      { year: 1594, wage: "8.5升＋賄い", payment: "米＋賄い", temple: "大徳寺", area: "京都" },
+      { year: 1600, wage: "8分", payment: "銀（重さ）", temple: "大徳寺", area: "京都" }
+    ]
+  },
+
+  // 中世の米で見た日当（v1.5追加）：20年平均、kg／日。出典S19 Table 4
+  // 標準名目賃金（大工100〜110文、半熟練50文、非熟練10文）を合成米価系列で割って換算したもの（1升＝0.9405kgで換算）
+  // 論文Table 4は1380〜99年の行を "1380-1299" と印字しているが、前後の区間から誤植と判断できるため1380〜99年として収録
+  medieval_rice_wages_20yr: {
+    source: "S19",
+    intervals: [
+      { period: "1260〜79年", start: 1260, end: 1280, carpenter: 7.6, semi: 4.1, unskilled: 0.9, avg_su: 2.7, premium: 3.2 },
+      { period: "1280〜99年", start: 1280, end: 1300, carpenter: 6.8, semi: 3.6, unskilled: 0.8, avg_su: 2.4, premium: 3.1 },
+      { period: "1300〜19年", start: 1300, end: 1320, carpenter: 7.8, semi: 4.2, unskilled: 0.9, avg_su: 2.8, premium: 3.2 },
+      { period: "1320〜39年", start: 1320, end: 1340, carpenter: 9.4, semi: 4.8, unskilled: 1.0, avg_su: 3.1, premium: 3.3 },
+      { period: "1340〜59年", start: 1340, end: 1360, carpenter: 8.4, semi: 4.2, unskilled: 0.9, avg_su: 2.8, premium: 3.2 },
+      { period: "1360〜79年", start: 1360, end: 1380, carpenter: 10.0, semi: 5.2, unskilled: 1.1, avg_su: 3.4, premium: 3.3 },
+      { period: "1380〜99年", start: 1380, end: 1400, carpenter: 12.3, semi: 6.3, unskilled: 1.3, avg_su: 3.9, premium: 3.4 },
+      { period: "1400〜19年", start: 1400, end: 1420, carpenter: 9.4, semi: 4.7, unskilled: 1.0, avg_su: 3.1, premium: 3.4 },
+      { period: "1420〜39年", start: 1420, end: 1440, carpenter: 8.6, semi: 4.5, unskilled: 0.9, avg_su: 2.8, premium: 3.4 },
+      { period: "1440〜59年", start: 1440, end: 1460, carpenter: 9.6, semi: 5.0, unskilled: 1.0, avg_su: 3.0, premium: 3.4 },
+      { period: "1460〜79年", start: 1460, end: 1480, carpenter: 13.3, semi: 6.6, unskilled: 1.4, avg_su: 4.1, premium: 3.5 },
+      { period: "1480〜99年", start: 1480, end: 1500, carpenter: 13.1, semi: 6.5, unskilled: 1.4, avg_su: 4.1, premium: 3.5 },
+      { period: "1500〜19年", start: 1500, end: 1520, carpenter: 15.8, semi: 7.8, unskilled: 1.6, avg_su: 4.8, premium: 3.6 },
+      { period: "1520〜39年", start: 1520, end: 1540, carpenter: 18.5, semi: 9.0, unskilled: 1.9, avg_su: 5.5, premium: 3.6 },
+      { period: "1540〜59年", start: 1540, end: 1560, carpenter: 17.8, semi: 9.1, unskilled: 1.9, avg_su: 5.6, premium: 3.5 },
+      { period: "1560〜79年", start: 1560, end: 1580, carpenter: 15.1, semi: 8.0, unskilled: 1.7, avg_su: 4.9, premium: 3.4 },
+      { period: "1580〜99年", start: 1580, end: 1600, carpenter: 10.4, semi: 5.3, unskilled: 1.1, avg_su: 3.4, premium: 3.6 }
+    ]
+  },
+
+  // 中世の職種別・技能別の賃金水準（v1.5追加）：歴博DBの支払記録の集計値。出典S19 第V〜VI節
+  medieval_wage_clusters: {
+    source: "S19",
+    items: [
+      { job: "大工（熟練）", wage: "100文（1499年まで）／105文（1500〜1539年）／100文（1540〜1579年）／110文（以降）", basis: "個別記録27件＋歴博DB 304件（うち110文が95件、100文が49件）", period_area: "1232〜1600年、京都・畿内中心" },
+      { job: "他の職人（鍛冶・染物・漆・桶・仕立など熟練）", wage: "100文が最頻", basis: "歴博DB 140件中、100文が26件、110文が9件", period_area: "主に15世紀、畿内" },
+      { job: "半熟練（職人の補助など）", wage: "50文", basis: "歴博DB 140件中、50文が50件", period_area: "主に15世紀、畿内" },
+      { job: "非熟練・徒弟", wage: "10文", basis: "大工の記録で10文が19件。他の職人でも同水準のクラスター", period_area: "1300〜1540年、畿内" },
+      { job: "表具師（紙を貼る職人）", wage: "130文", basis: "歴博DBで5件", period_area: "畿内" },
+      { job: "船大工", wage: "150文", basis: "歴博DBで8件", period_area: "畿内" },
+      { job: "運搬人（馬子・車引き）", wage: "150文／1回の輸送（日当ではない）", basis: "歴博DB 325件（150文が64件、300文が93件、450文が12件、600文が16件）。播磨から京都へ馬1頭・米2俵分を運び往復8日。日当換算では馬の経費を差し引いて純粋な労働報酬は10文／日未満と論文は推定", period_area: "主に14世紀後半〜15世紀前半、播磨→京都" },
+      { job: "都市雑役（サービス労働者）", wage: "10〜11文が最頻（クラスター：5〜6文／10〜11文／30〜35文／50文／100文／110文）。米払いでは1日0.5〜4升", basis: "歴博DB 397件", period_area: "14世紀末〜16世紀半ば、山城・大和・播磨" }
+    ]
+  },
+
+  // 中世の単発の出来高払い記録（v1.5追加）：系列ではなく1回きりの記録。出典S19 第V節
+  medieval_episodes: {
+    source: "S19",
+    items: [
+      { year: 1238, text: "仏師が仏像1体を彫った報酬として、土地0.425反（約400m²、おそらく京都市内の土地）を受け取った。" },
+      { year: 1496, text: "仏師が仏像1体を彫った報酬として、米200石を受け取った（中世の1石＝約94kgとすると約19トンで、約100人分の1年間の食料に相当すると論文は注記している）。" },
+      { year: 1498, text: "梵字を彫る仏師が、1文字あたり銅銭20文を受け取った（当時の価値で米約3kg分）。" }
     ]
   },
 

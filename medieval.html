@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中世の物価と賃金 | 両・文・匁 ― 日本史購買力データベース</title>
+  <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY9E6YLPBM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZY9E6YLPBM');
+</script>
+</head>
+<body data-page="medieval">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="page-intro">
+        <span class="page-kicker">MEDIEVAL PRICES &amp; WAGES — KYOTO &amp; KINAI</span>
+        <h1>中世の物価と賃金 ― 京都・畿内（1240〜1600年）</h1>
+        <p class="page-lead">
+          江戸時代より前の、鎌倉〜安土桃山時代の米価と賃金の記録です。数値はほぼ京都・畿内（山城・大和・播磨・摂津周辺）のもので、日本全体の値ではありません。
+        </p>
+        <p class="coverage-note">
+          このページでは「円換算」をしません。中世には「両」はなく、銅銭（文）を現代の円に換える根拠もないためです。代わりに購買力は「日当で米が何kg買えたか」で示します。また中世の1石は江戸の1石とは容量が違います（江戸の62.7%）。詳しくはページ末尾の注意書きをご覧ください。
+        </p>
+      </section>
+
+      <section class="section" aria-labelledby="med-rice-price-heading">
+        <div class="section-header">
+          <h2 id="med-rice-price-heading">米価の長期推移（1240〜1599年）</h2>
+          <p class="section-sub">京都の米価（文／升）の20年平均。3系統の史料系列を合成した系列です</p>
+        </div>
+
+        <div class="panel">
+          <div id="medieval-rice-price-chart"></div>
+          <p id="medieval-rice-price-source" class="chart-source"></p>
+        </div>
+
+        <div class="table-wrap" style="margin-top:1rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">期間（20年平均）</th>
+                <th scope="col" class="num">合成・京都米価（文／升）</th>
+                <th scope="col" class="num">東寺・矢野家系列</th>
+                <th scope="col" class="num">歴博DB系列</th>
+                <th scope="col" class="num">山城・大和系列</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="medieval-rice-price-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="prose-notes">
+          <p class="prose-note">
+            読みどころ：米価は1450年代〜1550年代にかけて下がり、1550年代以降に上がりました。価格の変動の大きさ（変動係数）は江戸時代の大坂の米価とほぼ同じ水準で、中世の米価も江戸と同じくらい揺れていたことが分かります。
+          </p>
+          <p class="prose-note">
+            なお、支払われた銭の質（悪銭かどうか）によって、同じ時期でも価格が2〜5倍違う記録があります。高めの値は悪銭建ての可能性があります。
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="med-carpenter-heading">
+        <div class="section-header">
+          <h2 id="med-carpenter-heading">大工の日当 ― 27件の記録（1232〜1600年）</h2>
+          <p class="section-sub">寺社に残された支払いの個別記録です（典拠はEndo 1956、Tanaka 2007）</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col" class="num">年</th>
+                <th scope="col">日当</th>
+                <th scope="col">支払い形態</th>
+                <th scope="col">寺社</th>
+                <th scope="col">地域</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="medieval-carpenter-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="prose-notes">
+          <p class="prose-note">
+            見どころは、名目賃金がほぼ100文のまま300年近く安定していたことです。論文のまとめでは、大工の標準日当は1499年まで100文、1500〜1539年は105文、1540〜1579年は100文、それ以降は110文とされています。16世紀後半になると、現金に米を組み合わせた支払い（併給）が現れます。
+          </p>
+          <p class="prose-note">
+            注：1594年の「賄い」（食事の支給）は、論文で米1/2升と見積もられ、合計9升の賃金とされています。1600年の「8分」は銀の重さの単位で、1分＝1/10匁＝0.375g（純銀約0.330g）です。
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="med-clusters-heading">
+        <div class="section-header">
+          <h2 id="med-clusters-heading">技能で分かれた賃金</h2>
+          <p class="section-sub">国立歴史民俗博物館の物価データベースに残る支払記録を集計した、職種ごとの標準的な日当です</p>
+        </div>
+
+        <div class="prose-notes" style="margin-top:0;margin-bottom:1rem;">
+          <p class="prose-note">
+            賃金は技能で大きく3層に分かれていました。熟練した職人（大工など）は100文、職人の補助などの半熟練は50文、非熟練・徒弟は10文が標準です。1件だけの記録ではなく、何百件もの支払記録の集計から見えた水準である点が重要です。
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">職種・区分</th>
+                <th scope="col">標準日当</th>
+                <th scope="col">観測数・根拠</th>
+                <th scope="col">期間・地域</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="medieval-clusters-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="med-rice-wages-heading">
+        <div class="section-header">
+          <h2 id="med-rice-wages-heading">日当で米が何kg買えたか（1260〜1599年）</h2>
+          <p class="section-sub">名目賃金を米価で割った「米賃金」。このページの購買力のものさしです（20年平均）</p>
+        </div>
+
+        <div class="panel">
+          <div id="medieval-rice-wages-chart"></div>
+          <p id="medieval-rice-wages-source" class="chart-source"></p>
+        </div>
+
+        <div class="table-wrap" style="margin-top:1rem;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">期間（20年平均）</th>
+                <th scope="col" class="num">大工</th>
+                <th scope="col" class="num">半熟練</th>
+                <th scope="col" class="num">非熟練</th>
+                <th scope="col" class="num">半熟練＋非熟練の平均</th>
+                <th scope="col" class="num">技能プレミアム（大工÷平均）</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="medieval-rice-wages-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="prose-notes">
+          <p class="prose-note">
+            大工の米賃金は、13世紀後半の1日7kg前後から、16世紀前半には18kg前後まで上がりました。一方、非熟練の日当は米1kg前後にとどまりました。米1kg弱では家族を養うことはできず、麦・雑穀などの安い代替食料が命綱だったと考えられます（米の価格は麦・大麦の約2倍、粟・そばなどの雑穀の約3倍でした。これは比率のみが確認できたもので、麦・雑穀そのものの価格は論文にありません）。
+          </p>
+          <p class="prose-note">
+            技能プレミアム（大工の米賃金が、半熟練・非熟練の平均の何倍か）は約3.1〜3.6倍で、時代を通じてほぼ一定でした。
+          </p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="med-episodes-heading">
+        <div class="section-header">
+          <h2 id="med-episodes-heading">記録の断片（エピソード）</h2>
+          <p class="section-sub">系列ではなく、1回きりの出来高払いの記録です</p>
+        </div>
+
+        <div class="panel">
+          <ul id="medieval-episodes-list" style="margin:0;padding-left:1.25rem;"></ul>
+          <p id="medieval-episodes-source" class="chart-source"></p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="med-caveats-heading">
+        <div class="section-header">
+          <h2 id="med-caveats-heading">このページの注意書き</h2>
+        </div>
+
+        <aside class="caveat-box" aria-label="中世ページの注意点">
+          <ul style="margin:0;padding-left:1.25rem;">
+            <li><strong>地域は京都・畿内中心です。</strong>数値はほぼ山城・大和・播磨・摂津周辺の記録で、日本全体の値ではありません。畿外の米価は畿内より約20%安かったとされます。</li>
+            <li><strong>中世の1石は江戸の1石の62.7%です。</strong>江戸の1石＝180リットル≒玄米150kgに対し、中世の1石≒約94kg（1升≒約0.9405kg）。容量そのものが違うため、江戸時代の「石」建ての数値と直接比べることはできません。</li>
+            <li><strong>米価と米賃金は20年平均です。</strong>年ごとの値ではなく、20年区間の平均として読んでください。</li>
+            <li><strong>銭の質によるブレがあります。</strong>15世紀半ば〜16世紀後半には粗悪な銭（悪銭）が大量に流通し、同じ時期でも悪銭建ての価格は良銭建ての2〜5倍になることがありました。</li>
+            <li><strong>文を現代円に換算していません。</strong>換算の根拠がないためで、このページの購買力はすべて米の量で示しています。</li>
+            <li><strong>米以外の品目は未収録です。</strong>塩・酒・布・魚・油などの絶対価格は、一次資料で確認できたものが今回はありませんでした。国立歴史民俗博物館「古代・中世都市生活史（物価）データベース」（収録37,253件）には価格史料が集められており、今後の調査先です。</li>
+          </ul>
+        </aside>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
