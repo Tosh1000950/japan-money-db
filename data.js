@@ -31,7 +31,8 @@ const MONEY_DATA = {
     { id: "S20", label: "Jean-Pascal Bassino, Stephen Broadberry, Kyoji Fukao, Bishnupriya Gupta, Masanori Takashima, “Japan and the Great Divergence, 730–1874”, Explorations in Economic History 72 (2019), pp. 1–22（S19と同一データ系列の典拠と賃金クラスターを再確認した査読誌掲載版。リンク先は一橋大学CEIワーキングペーパー No. 2018-13）", url: "https://cei.ier.hit-u.ac.jp/Japanese/wp2018-13.pdf" },
     { id: "S21", label: "岩橋勝『近世日本物価史の研究―近世米価の構造と変動』大原新生社（1981）付表1「各地米価（1石あたり）」（pp.460-465）。数値はカリフォルニア大学デービス校の学術データベースGPIH（Global Price and Income History）で公開されたデジタル転記から抽出した（地域名と価格種別の注記は斎藤修の補足による）", url: "https://gpih.ucdavis.edu/files/Japan_rice_P_1620-1867.xls" },
     { id: "S22", label: "三井文庫編『近世後期における主要物価の動態』東京大学出版会（1989）第6表（京都）・第7表（江戸）・第8表（大坂）―三井家の各店が記録した小売価格と日雇賃（春・秋の平均、銀匁建て）。数値はBassino & Ma (2005) の付属データとしてGPIHで公開されたデジタル転記（作成：Jean-Pascal Bassino）から抽出した", url: "https://gpih.ucdavis.edu/files/Japan_1710-1871.xls" },
-    { id: "S23", label: "Kimura, Masahiro (1987) La Revolución de los precios en la cuenca del Pacífico, 1600-1650, Universidad Nacional Autónoma de México（大坂の米価の年次系列）。数値はGPIHで公開されたデジタル転記（作成：David Jacks）から抽出した", url: "https://gpih.ucdavis.edu/files/Osaka_1600-1650.xls" }
+    { id: "S23", label: "Kimura, Masahiro (1987) La Revolución de los precios en la cuenca del Pacífico, 1600-1650, Universidad Nacional Autónoma de México（大坂の米価の年次系列）。数値はGPIHで公開されたデジタル転記（作成：David Jacks）から抽出した", url: "https://gpih.ucdavis.edu/files/Osaka_1600-1650.xls" },
+    { id: "S24", label: "Numista カタログ「天保通宝（100 Mon \"Tenpōtsūhō\"）」（N#11614）。量目・寸法・素材構成はカタログ値で、規定量目5匁5分（約20.6g）・規定品位（銅78%・鉛12%・錫10%）に基づく。典拠として Hartill『Early Japanese Coins』（2011）等を参照", url: "https://en.numista.com/11614" }
   ],
 
   // 三貨の公定相場（幕府が定めた交換比率。実際の相場は日々変動した）
@@ -106,7 +107,8 @@ const MONEY_DATA = {
     { name: "安政一分銀", kind: "銀貨", denom: "1分（4枚で1両）", start_year: 1859, weight_g: 8.63, fineness_pct: 87.3, main_metal: "銀", note: "天保一分銀より品位を下げて発行", source: "S4" },
     // 銭貨
     { name: "寛永通宝（一文銭）", kind: "銭貨", denom: "1文", start_year: 1636, weight_g: 3.75, fineness_pct: null, main_metal: "銅", note: "量目1匁が標準。直径は約2.4cm（造幣博物館の所蔵品実測では直径22.9〜26.0mm・量目2.95〜4.15gとばらつきがある）", source: "S6" },
-    { name: "寛永通宝（四文銭）", kind: "銭貨", denom: "4文", start_year: 1768, weight_g: 5.25, fineness_pct: null, main_metal: "銅", note: "量目1匁4分。裏に波の模様がある", source: "S6" }
+    { name: "寛永通宝（四文銭）", kind: "銭貨", denom: "4文", start_year: 1768, weight_g: 5.25, fineness_pct: null, main_metal: "銅", note: "量目1匁4分。裏に波の模様がある", source: "S6" },
+    { name: "天保通宝（当百銭）", kind: "銭貨", denom: "100文", start_year: 1835, weight_g: 20.6, fineness_pct: null, main_metal: "銅", note: "規定量目5匁5分（約20.6g）、規定品位は銅78%・鉛12%・錫10%。楕円形で縦約49mm×横約32mm、裏面に「當百」。額面（100文）どおりには通用せず、それ以下で使われた", source: "S24" }
   ],
 
   // 明治への橋渡し
@@ -213,7 +215,36 @@ const MONEY_DATA = {
     { item: "半紙", unit: "1束（20枚）", detail: "資料：商工省『商工省統計表』", base_year: 1892, price_yen: 0.16, period: "第II期（1892〜1925年）", source: "S12" },
     { item: "交通：汽車", unit: "1kmあたり", detail: "80kmまでの旅客運賃。資料：『鉄道要覧』", base_year: 1892, price_yen: 0.0063, period: "第II期（1892〜1925年）", source: "S12" },
     { item: "新聞", unit: "1ヵ月", detail: "毎日新聞。資料：『毎日新聞70年史』", base_year: 1892, price_yen: 0.28, period: "第II期（1892〜1925年）", source: "S12" },
-    { item: "タバコ：刻み", unit: "百斤", detail: "1892〜1907年。資料：農商務省『農商務省統計表』", base_year: 1892, price_yen: 21.96, period: "第II期（1892〜1925年）", source: "S12" }
+    { item: "タバコ：刻み", unit: "百斤", detail: "1892〜1907年。資料：農商務省『農商務省統計表』", base_year: 1892, price_yen: 21.96, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：銘仙", unit: "1反", detail: "伊勢崎。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 7, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "被服費：モスリン", unit: "1尺", detail: "色大幅。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 0.16, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "被服費：兵児帯", unit: "―", detail: "中幅ちりめん。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 6.25, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "被服費：博多帯", unit: "―", detail: "女ひとえ重ね。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 6.92, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "被服費：袴地", unit: "1枚", detail: "仙台平。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 14.67, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "被服費：御召", unit: "―", detail: "縞御召。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 13.415, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "下駄", unit: "―", detail: "男物。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 4.8, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "靴", unit: "―", detail: "半ボックス型。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 6.25, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "メリヤス・シャツ", unit: "1着", detail: "綿。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 1.35, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "靴下", unit: "1足", detail: "綿および毛。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 1.25, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "鳥打帽", unit: "―", detail: "資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 1.4, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "半襟", unit: "―", detail: "ちりめん。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 1.6, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "タオル", unit: "―", detail: "資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 1.1, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "毛糸手袋", unit: "―", detail: "資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 0.59, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "蚊帳", unit: "―", detail: "宮村五六。資料：三越百貨店・雑誌『三越』", base_year: 1905, price_yen: 5.8, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "タバコ：朝日", unit: "20本", detail: "口付き。資料：専売公社『煙草専売50年小史』", base_year: 1905, price_yen: 0.06, period: "第II期・1905年基準（1905〜1916年）", source: "S12" },
+    { item: "被服費：博多帯", unit: "―", detail: "女ひとえ重ね。資料：三越百貨店・雑誌『三越』", base_year: 1914, price_yen: 7.325, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "被服費：御召", unit: "―", detail: "縞御召。資料：三越百貨店・雑誌『三越』", base_year: 1914, price_yen: 17.25, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "下駄", unit: "―", detail: "男物。資料：三越百貨店・雑誌『三越』", base_year: 1914, price_yen: 3.825, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "メリヤス・シャツ", unit: "1着", detail: "綿。資料：三越百貨店・雑誌『三越』", base_year: 1914, price_yen: 2.65, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "鳥打帽", unit: "―", detail: "資料：三越百貨店・雑誌『三越』", base_year: 1914, price_yen: 1.45, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "タバコ：朝日", unit: "20本", detail: "口付き。資料：専売公社『煙草専売50年小史』", base_year: 1914, price_yen: 0.08, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "サイダー", unit: "4ダース", detail: "三ッ矢。資料：朝日ビール株式会社資料", base_year: 1914, price_yen: 4.8, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "家賃", unit: "1畳・1ヵ月", detail: "労働者向平屋、1畳あたり平均。資料：上田貞次郎編『日本人口問題研究』", base_year: 1914, price_yen: 0.696, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "光熱費：ガス", unit: "1立方メートル", detail: "資料：東京ガス資料", base_year: 1914, price_yen: 0.0604, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "エンピツ", unit: "1ダース", detail: "下（等級）。資料：三越百貨店・雑誌『三越』", base_year: 1914, price_yen: 0.18, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "教科書", unit: "16冊分", detail: "国語・算術（尋常小学校）。資料：上田貞次郎編『日本人口問題研究』", base_year: 1914, price_yen: 1.38, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "交通：市電", unit: "片道1回", detail: "東京市電、普通片道。資料：東京都交通局『電車運輸成績』", base_year: 1914, price_yen: 0.05, period: "第II期・1914年基準（1914〜1925年）", source: "S12" },
+    { item: "活動写真", unit: "大人1回", detail: "東京市内2流館以下。資料：上田貞次郎編『日本人口問題研究』", base_year: 1914, price_yen: 0.05, period: "第II期・1914年基準（1914〜1925年）", source: "S12" }
   ],
 
   // 金銀比価の国際比較（v1.2追加）：金1gと交換できる銀の重さ（g）。「1:15」は銀15g＝金1gを意味する
@@ -260,7 +291,33 @@ const MONEY_DATA = {
         { item: "白米", values: [100, 102, 121.1, 122.2, 131, 163.5, 197.7, 132.8, 165.6, 169.7, 174, 198.8, 187.2, 181.2, 209, 228] },
         { item: "醤油", values: [100, 94, 97.2, 102, 116.1, 130, 145.2, 157.6, 182.2, 175.3, 170.4, 175.4, 177.9, 209, 182.6, 200.7] },
         { item: "清酒", values: [100, 104.5, 109, 120.5, 131.5, 146.6, 156.2, 158.9, 182.2, 212.3, 239.7, 260.3, 287.7, 312.3, 297.3, 317.8] },
-        { item: "大工賃金", values: [100, 100, 100, 108.4, 120, 133.4, 148.4, 153.8, 162.6, 166.6, 165, 170, 162.6, 175, 195, 200] }
+        { item: "大工賃金", values: [100, 100, 100, 108.4, 120, 133.4, 148.4, 153.8, 162.6, 166.6, 165, 170, 162.6, 175, 195, 200] },
+        { item: "菓子", values: [100, 95.9, 99, 94.3, 96.1, 122.2, 129.9, 120.1, 111, 108.3, 128.5, 137, 145.1, 160.8, 152.4, 159.8] }
+      ]
+    }
+,
+    p2_1905: {
+      base_year: 1905,
+      years: [1905, 1906, 1907, 1908, 1909, 1910, 1911, 1912, 1913, 1914, 1915, 1916],
+      source: "S12",
+      series: [
+        { item: "銘仙", values: [100, 99.3, 108.9, 92.9, 92.9, 92.9, 82.1, 92.9, 92.9, 96.4, 71.4, 125.7] },
+        { item: "下駄", values: [100, 100, 100, 100, 83.3, 127.1, 114.6, 114.6, 113, 79.7, 70.6, 61.5] },
+        { item: "靴", values: [100, 100, 100, 100, 92, 98, 104, 96, 104, 112, 120, 120] },
+        { item: "蚊帳", values: [100, 122.4, 134.5, 134.5, 134.5, 133.3, 131.9, 126.7, 126.7, 135.7, 145, 154.3] },
+        { item: "朝日", values: [100, 100, 100, 133.3, 133.3, 133.3, 133.3, 133.3, 133.3, 133.3, 133.3, 133.3] }
+      ]
+    },
+    p2_1914: {
+      base_year: 1914,
+      years: [1914, 1915, 1916, 1917, 1918, 1919, 1920, 1921, 1922, 1923, 1924, 1925],
+      source: "S12",
+      series: [
+        { item: "家賃", values: [100, 100.6, 101.7, 101.7, 101.7, 112.9, 115.8, 149.4, 149.4, 151.3, 151.3, 160.8] },
+        { item: "ガス", values: [100, 102.3, 102.3, 102.3, 102.3, 131.6, 131.6, 131.6, 131.6, 131.6, 131.6, 131.6] },
+        { item: "教科書", values: [100, 100, 100, 100, 100, 140.6, 164.5, 239.9, 187, 165.2, 154, 154] },
+        { item: "市電", values: [100, 100, 110, 120, 120, 120, 140, 160, 160, 160, 160, 160] },
+        { item: "活動写真", values: [100, 100, 250, 200, 300, 400, 600, 600, 600, 600, 600, 600] }
       ]
     }
   },

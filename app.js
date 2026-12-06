@@ -994,7 +994,7 @@
     const kindGroups = [
       { kind: "金貨", heading: "金貨（小判・大判）", badge: "badge-gold" },
       { kind: "銀貨", heading: "銀貨（丁銀・一分銀）", badge: "badge-silver" },
-      { kind: "銭貨", heading: "銭貨（寛永通宝）", badge: "badge-copper" }
+      { kind: "銭貨", heading: "銭貨（寛永通宝・天保通宝）", badge: "badge-copper" }
     ];
 
     tbody.innerHTML = "";
@@ -1601,6 +1601,8 @@
     }
     renderLtesTable("ltes-p1-tbody", 1879);
     renderLtesTable("ltes-p2-tbody", 1892);
+    renderLtesTable("ltes-p2-1905-tbody", 1905);
+    renderLtesTable("ltes-p2-1914-tbody", 1914);
 
     // ---- グラフ（v1.2追加） ----
     // 時期別・1両で買えた米の量（点データのため棒グラフ。線では結ばない）
@@ -1681,6 +1683,20 @@
         data.ltes_index_series.p2,
         350,
         [0, 100, 200, 300]
+      );
+      renderLtesIndexChart(
+        "ltes-index-p2-1905-chart",
+        "ltes-index-p2-1905-source",
+        data.ltes_index_series.p2_1905,
+        200,
+        [0, 50, 100, 150, 200]
+      );
+      renderLtesIndexChart(
+        "ltes-index-p2-1914-chart",
+        "ltes-index-p2-1914-source",
+        data.ltes_index_series.p2_1914,
+        600,
+        [0, 100, 200, 300, 400, 500, 600]
       );
     }
 

@@ -277,7 +277,7 @@
 
         <div class="meiji-subblock">
           <h3>長期経済統計（LTES）品目別基準価格 ― 第II期（1892年基準）</h3>
-          <p class="section-sub" style="margin-bottom:0.75rem;">一橋大学経済研究所『長期経済統計』第8巻『物価』第4表に収録された、消費者物価指数を算出するための基準年（1892年）の品目別価格です。東京を中心とする価格系列で、銘柄・単位は原表の注記に基づきます。第II期の全65系列のうち、1892年の基準価格が定められている41品目を収録しています。</p>
+          <p class="section-sub" style="margin-bottom:0.75rem;">一橋大学経済研究所『長期経済統計』第8巻『物価』第4表に収録された、消費者物価指数を算出するための基準年（1892年）の品目別価格です。東京を中心とする価格系列で、銘柄・単位は原表の注記に基づきます。第II期の全65系列のうち、1892年の基準価格が定められている41品目を収録しています。1892年時点では系列が始まっていない残りの24系列は、開始時点の基準価格を次の2つの表（1905年基準・1914年基準）に分けて収録しました。</p>
           <div class="table-wrap">
             <table class="data-table">
               <thead>
@@ -295,6 +295,44 @@
         </div>
 
         <div class="meiji-subblock">
+          <h3>長期経済統計（LTES）品目別基準価格 ― 第II期・後発系列（1905年基準）</h3>
+          <p class="section-sub" style="margin-bottom:0.75rem;">第II期の65系列のうち、1892年にはまだ系列が始まっておらず基準価格が定められていなかった24系列の一部です。LTES第4表は第II期の中に1905年を基準とする節（1905〜1916年）も持っており、ここではその節で基準価格が定められている16品目を、<strong>1892年基準ではなく1905年基準の価格</strong>として収録します。上の1892年基準の表とは基準年が異なるため、価格どうしを直接比べることはできません。衣料品が中心で、資料は三越百貨店の価格資料（雑誌『三越』）に基づくものが多くなっています。</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">品目</th>
+                  <th scope="col">単位</th>
+                  <th scope="col">銘柄・資料</th>
+                  <th scope="col" class="num">1905年の価格</th>
+                  <th scope="col">出典</th>
+                </tr>
+              </thead>
+              <tbody id="ltes-p2-1905-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="meiji-subblock">
+          <h3>長期経済統計（LTES）品目別基準価格 ― 第II期・後発系列（1914年基準）</h3>
+          <p class="section-sub" style="margin-bottom:0.75rem;">同じく後発24系列のうち、1914年を基準とする節（1914〜1925年）で基準価格が定められている13品目です（うち6品目は1905年基準の表と重複します）。<strong>1914年基準の価格</strong>であり、他の表とは基準年が異なります。サイダー、ガス、市電、活動写真（映画）など、明治末〜大正期の新しい消費の価格が並びます。</p>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">品目</th>
+                  <th scope="col">単位</th>
+                  <th scope="col">銘柄・資料</th>
+                  <th scope="col" class="num">1914年の価格</th>
+                  <th scope="col">出典</th>
+                </tr>
+              </thead>
+              <tbody id="ltes-p2-1914-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="meiji-subblock">
           <h3>長期経済統計（LTES）品目別価格指数の推移 ― 第I期（1879年＝100）</h3>
           <p class="section-sub" style="margin-bottom:0.75rem;">同じ第4表に収録された年次価格指数（1879〜1893年、東京中心の系列）です。米や醤油の価格が下がる一方で、家賃は一貫して上がり続けました。指数は各品目の基準年価格を100とした相対値で、品目どうしの価格水準の比較には使えません。</p>
           <div class="panel">
@@ -305,10 +343,28 @@
 
         <div class="meiji-subblock">
           <h3>長期経済統計（LTES）品目別価格指数の推移 ― 第II期（1892年＝100）</h3>
-          <p class="section-sub" style="margin-bottom:0.75rem;">第II期のうち、1892年を基準とする節（1892〜1907年）の年次価格指数です。日清戦争（1894〜95年）後に物価が大きく上昇していく様子が読めます。家賃はこの節には系列がないため載せていません（第II期の家賃系列は1905年基準の節から始まります）。</p>
+          <p class="section-sub" style="margin-bottom:0.75rem;">第II期のうち、1892年を基準とする節（1892〜1907年）の年次価格指数です。日清戦争（1894〜95年）後に物価が大きく上昇していく様子が読めます。家賃はこの節には系列がないため載せていません（第II期の家賃系列は1914年基準の節にのみあります。下の1914年基準のグラフをご覧ください）。なお、この節には菓子（砂糖・小麦粉・小豆の平均価格で作られた合成系列で、基準価格そのものは定められていません）の指数も加えました。</p>
           <div class="panel">
             <div id="ltes-index-p2-chart"></div>
             <p id="ltes-index-p2-source" class="chart-source"></p>
+          </div>
+        </div>
+
+        <div class="meiji-subblock">
+          <h3>長期経済統計（LTES）品目別価格指数の推移 ― 第II期・後発系列（1905年＝100）</h3>
+          <p class="section-sub" style="margin-bottom:0.75rem;">後発系列のうち、1905年を基準とする節（1905〜1916年）の年次価格指数から、衣料・履物まわりを抜粋しました。蚊帳が上がる一方、下駄は後半に下がっています。基準年が1892年のグラフとは異なるため、2つのグラフの水準を直接比べることはできません。</p>
+          <div class="panel">
+            <div id="ltes-index-p2-1905-chart"></div>
+            <p id="ltes-index-p2-1905-source" class="chart-source"></p>
+          </div>
+        </div>
+
+        <div class="meiji-subblock">
+          <h3>長期経済統計（LTES）品目別価格指数の推移 ― 第II期・後発系列（1914年＝100）</h3>
+          <p class="section-sub" style="margin-bottom:0.75rem;">1914年を基準とする節（1914〜1925年）の年次価格指数です。第一次世界大戦とその後のインフレで、家賃・教科書・市電運賃が上がっていく様子が読めます。活動写真（映画の入場料）は1916年に2.5倍、1919年には6倍まで跳ね上がっており、他の系列を大きく引き離しています。</p>
+          <div class="panel">
+            <div id="ltes-index-p2-1914-chart"></div>
+            <p id="ltes-index-p2-1914-source" class="chart-source"></p>
           </div>
         </div>
       </section>
