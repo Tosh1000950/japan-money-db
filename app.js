@@ -268,6 +268,168 @@
   }
 
   // =========================================================
+  // グラフ描画ヘルパー（v1.2追加：inline SVG、依存ライブラリなし）
+  // =========================================================
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const SERIES_COLORS = ["#b83227", "#9a7022", "#2e6f8e", "#3d7a44", "#56636e", "#6b4fa0"];
+
+  function svgEl(tag, attrs = {}, children = []) {
+    const node = document.createElementNS(SVG_NS, tag);
+    for (const [key, val] of Object.entries(attrs)) {
+      if (val === null || val === undefined) continue;
+      if (key === "textContent") {
+        node.textContent = val;
+      } else {
+        node.setAttribute(key, String(val));
+      }
+    }
+    const list = Array.isArray(children) ? children : [children];
+    list.forEach((child) => {
+      if (child === null || child === undefined) return;
+      node.appendChild(
+        typeof child === "string" || typeof child === "number"
+          ? document.createTextNode(String(child))
+          : child
+      );
+    });
+    return node;
+  }
+
+  // 折れ線グラフ。series: [{label, color, points: [{x, y, pointLabel?}]}]
+  // opts: {xMin, xMax, yMin, yMax, yTicks, xTicks: [{v, lines: [..]}], endLabels, yUnit, ariaLabel}
+  function buildLineChart(opts) {
+    const W = 720;
+    const H = 330;
+    const m = { top: opts.yUnit ? 26 : 14, right: opts.endLabels ? 104 : 18, bottom: 40, left: 46 };
+    const iw = W - m.left - m.right;
+    const ih = H - m.top - m.bottom;
+    const X = (v) => m.left + ((v - opts.xMin) / (opts.xMax - opts.xMin)) * iw;
+    const Y = (v) => m.top + ih - ((v - opts.yMin) / (opts.yMax - opts.yMin)) * ih;
+
+    const svg = svgEl("svg", {
+      class: "svg-chart",
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": opts.ariaLabel || ""
+    });
+
+    if (opts.yUnit) {
+      svg.appendChild(svgEl("text", { x: m.left, y: 14, class: "chart-unit", textContent: opts.yUnit }));
+    }
+
+    opts.yTicks.forEach((t) => {
+      svg.appendChild(svgEl("line", {
+        x1: m.left, x2: m.left + iw, y1: Y(t), y2: Y(t),
+        class: t === opts.yMin ? "chart-axis" : "chart-grid"
+      }));
+      svg.appendChild(svgEl("text", {
+        x: m.left - 7, y: Y(t) + 4, "text-anchor": "end", class: "chart-tick",
+        textContent: formatNumber(t)
+      }));
+    });
+
+    opts.xTicks.forEach((t) => {
+      const lines = t.lines || [t.label];
+      const text = svgEl("text", { x: X(t.v), y: m.top + ih + 16, "text-anchor": "middle", class: "chart-tick" });
+      lines.forEach((line, i) => {
+        text.appendChild(svgEl("tspan", {
+          x: X(t.v), dy: i === 0 ? "0" : "1.25em",
+          class: i === 0 ? "" : "chart-tick-sub",
+          textContent: line
+        }));
+      });
+      svg.appendChild(text);
+    });
+
+    const endLabelQueue = [];
+    opts.series.forEach((s) => {
+      const pts = s.points.map((p) => `${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join(" ");
+      svg.appendChild(svgEl("polyline", {
+        points: pts, fill: "none", stroke: s.color, "stroke-width": 2,
+        "stroke-linejoin": "round", "stroke-linecap": "round"
+      }));
+      s.points.forEach((p) => {
+        svg.appendChild(svgEl("circle", { cx: X(p.x), cy: Y(p.y), r: 3.2, fill: s.color }));
+        if (p.pointLabel) {
+          svg.appendChild(svgEl("text", {
+            x: X(p.x), y: Y(p.y) - 9, "text-anchor": "middle", class: "chart-point-label",
+            textContent: p.pointLabel
+          }));
+        }
+      });
+      if (opts.endLabels && s.points.length > 0) {
+        const last = s.points[s.points.length - 1];
+        endLabelQueue.push({ x: X(last.x) + 8, y: Y(last.y), color: s.color, text: `${s.label} ${formatNumber(last.y, 1)}` });
+      }
+    });
+
+    // 終端ラベルの重なり回避（近い値どうしは縦にずらす）
+    if (endLabelQueue.length > 0) {
+      const sorted = endLabelQueue.slice().sort((a, b) => a.y - b.y);
+      const minGap = 13;
+      for (let i = 1; i < sorted.length; i++) {
+        if (sorted[i].y < sorted[i - 1].y + minGap) {
+          sorted[i].y = sorted[i - 1].y + minGap;
+        }
+      }
+      const maxY = m.top + ih;
+      if (sorted[sorted.length - 1].y > maxY) {
+        let overflow = sorted[sorted.length - 1].y - maxY;
+        for (let i = sorted.length - 1; i >= 0 && overflow > 0; i--) {
+          const shift = Math.min(overflow, i === 0 ? overflow : Math.max(0, sorted[i].y - minGap - (i > 0 ? sorted[i - 1].y : m.top)));
+          sorted[i].y -= shift;
+          overflow -= shift;
+        }
+      }
+      sorted.forEach((l) => {
+        svg.appendChild(svgEl("text", {
+          x: l.x, y: l.y + 4, class: "chart-end-label",
+          fill: l.color,
+          textContent: l.text
+        }));
+      });
+    }
+
+    return svg;
+  }
+
+  // 横棒グラフ。items: [{label, sub, value, display, color}]
+  function buildHBarChart(items, opts = {}) {
+    const W = 720;
+    const labelW = opts.labelW || 205;
+    const valueW = 118;
+    const rowH = 42;
+    const barArea = W - labelW - valueW;
+    const max = Math.max(...items.map((i) => i.value));
+    const H = items.length * rowH + 6;
+    const svg = svgEl("svg", {
+      class: "svg-chart",
+      viewBox: `0 0 ${W} ${H}`,
+      role: "img",
+      "aria-label": opts.ariaLabel || ""
+    });
+    items.forEach((item, idx) => {
+      const cy = idx * rowH + rowH / 2 + 3;
+      const labelText = svgEl("text", { x: labelW - 10, y: cy - 2, "text-anchor": "end", class: "chart-bar-label" });
+      labelText.appendChild(svgEl("tspan", { x: labelW - 10, textContent: item.label }));
+      if (item.sub) {
+        labelText.appendChild(svgEl("tspan", { x: labelW - 10, dy: "1.3em", class: "chart-tick-sub", textContent: item.sub }));
+      }
+      svg.appendChild(labelText);
+      const w = max > 0 ? (item.value / max) * barArea : 0;
+      svg.appendChild(svgEl("rect", {
+        x: labelW, y: cy - 10, width: Math.max(w, 1.5), height: 20,
+        fill: item.color || "#b88a32", rx: 2
+      }));
+      svg.appendChild(svgEl("text", {
+        x: labelW + w + 8, y: cy + 5, class: "chart-bar-value",
+        textContent: item.display
+      }));
+    });
+    return svg;
+  }
+
+  // =========================================================
   // 1. トップページ（index.html）: 購買力計算機
   // =========================================================
   function initIndexPage(data) {
@@ -709,50 +871,176 @@
       });
     });
 
-    // 2-2. 小判の純金含有量推移（CSS横棒グラフ・小判のみ・初鋳年昇順）
+    // 2-2. 小判の純金含有量推移（v1.2：SVG折れ線グラフ・小判のみ・初鋳年順）
     const chartContainer = document.getElementById("koban-chart");
     const kobanList = data.coins
       .filter((c) => c.kind === "金貨" && c.name.includes("小判"))
       .slice()
       .sort((a, b) => a.start_year - b.start_year);
 
-    const maxGoldG = Math.max(...kobanList.map((c) => calcCoinMetalG(c)));
-    chartContainer.innerHTML = "";
-    kobanList.forEach((coin) => {
-      const goldG = calcCoinMetalG(coin);
-      const pct = maxGoldG > 0 ? (goldG / maxGoldG) * 100 : 0;
-      const row = el("div", { className: "bar-row" }, [
-        el("div", { className: "bar-label" }, [
-          el("span", { className: "bar-label-name", textContent: coin.name }),
-          el("span", {
-            className: "bar-label-year",
-            textContent: `${coin.start_year}年`
-          })
-        ]),
-        el(
-          "div",
-          {
-            className: "bar-track",
-            role: "img",
-            "aria-label": `${coin.name}の純金量 ${formatNumber(goldG, 2, 2)}グラム`
-          },
-          [
-            el("div", {
-              className: "bar-fill",
-              style: `width:${pct.toFixed(1)}%;`
-            })
+    if (chartContainer) {
+      chartContainer.innerHTML = "";
+      chartContainer.appendChild(
+        buildLineChart({
+          xMin: 0,
+          xMax: kobanList.length - 1,
+          yMin: 0,
+          yMax: 16,
+          yTicks: [0, 4, 8, 12, 16],
+          yUnit: "純金量（g／枚）",
+          ariaLabel: "小判の純金含有量の推移グラフ",
+          xTicks: kobanList.map((c, i) => ({
+            v: i,
+            lines: [c.name.replace("小判", ""), `${c.start_year}年`]
+          })),
+          series: [
+            {
+              label: "純金量",
+              color: "#9a7022",
+              points: kobanList.map((c, i) => ({
+                x: i,
+                y: calcCoinMetalG(c),
+                pointLabel: `${formatNumber(calcCoinMetalG(c), 2, 2)}`
+              }))
+            }
           ]
-        ),
-        el("div", { className: "bar-value" }, [
-          el("strong", { textContent: `${formatNumber(goldG, 2, 2)} g` }),
-          el("span", {
-            className: "bar-value-sub",
-            textContent: `(量目${formatNumber(coin.weight_g, 2)}g・品位${formatNumber(coin.fineness_pct, 1)}%)`
-          })
-        ])
-      ]);
-      chartContainer.appendChild(row);
-    });
+        })
+      );
+      const kobanSrc = document.getElementById("koban-chart-source");
+      if (kobanSrc) {
+        kobanSrc.appendChild(
+          document.createTextNode(
+            "横軸は初鋳年の順（間隔は年数に比例しません）。純金量は量目×品位で算出。"
+          )
+        );
+        kobanSrc.appendChild(
+          makeSourceLinksInline(uniqueSources(kobanList.map((c) => c.source)))
+        );
+      }
+    }
+
+    // 2-2b. 金銀比価の国際比較と外国の金貨（v1.2追加）
+    const ratioContainer = document.getElementById("ratio-chart");
+    if (ratioContainer && data.gold_silver_ratios) {
+      ratioContainer.innerHTML = "";
+      ratioContainer.appendChild(
+        buildHBarChart(
+          data.gold_silver_ratios.map((r) => ({
+            label: r.label,
+            sub: r.market,
+            value: r.silver_per_gold,
+            display: `1 : ${formatNumber(r.silver_per_gold, 2)}`,
+            color: "#56636e"
+          })),
+          { ariaLabel: "金銀比価の国際比較グラフ" }
+        )
+      );
+      const ratioSrc = document.getElementById("ratio-chart-source");
+      if (ratioSrc) {
+        ratioSrc.appendChild(
+          document.createTextNode(
+            "棒の長さは、金1gと交換できた銀の重さ（g）です。日本では金の価値が海外の約3分の1しかなく、この差が金貨流出を招きました。"
+          )
+        );
+        ratioSrc.appendChild(
+          makeSourceLinksInline(data.gold_silver_ratios.map((r) => r.source))
+        );
+      }
+    }
+
+    const notesContainer = document.getElementById("gold-outflow-notes");
+    if (notesContainer && data.gold_outflow_notes) {
+      notesContainer.innerHTML = "";
+      data.gold_outflow_notes.forEach((n) => {
+        const p = el("p", { className: "prose-note" }, [
+          document.createTextNode(n.text + " ")
+        ]);
+        p.appendChild(makeSourceLink(n.source));
+        notesContainer.appendChild(p);
+      });
+    }
+
+    const foreignContainer = document.getElementById("foreign-gold-chart");
+    if (foreignContainer && data.foreign_gold_coins) {
+      const kobanPickNames = ["慶長小判", "天保小判", "万延小判"];
+      const compareItems = [];
+      kobanPickNames.forEach((name) => {
+        const c = data.coins.find((coin) => coin.name === name);
+        if (c) {
+          compareItems.push({
+            label: c.name,
+            sub: `日本・${c.start_year}年`,
+            value: calcCoinMetalG(c),
+            display: `${formatNumber(calcCoinMetalG(c), 2, 2)} g`,
+            color: "#b88a32"
+          });
+        }
+      });
+      data.foreign_gold_coins.forEach((c) => {
+        const pure = calcCoinMetalG(c);
+        compareItems.push({
+          label: c.name,
+          sub: `${c.country}・${c.years}`,
+          value: pure,
+          display: `${formatNumber(pure, 2, 2)} g`,
+          color: "#2e6f8e"
+        });
+      });
+      compareItems.sort((a, b) => b.value - a.value);
+      foreignContainer.innerHTML = "";
+      foreignContainer.appendChild(
+        buildHBarChart(compareItems, { ariaLabel: "小判と外国金貨の純金量比較グラフ" })
+      );
+      const foreignSrc = document.getElementById("foreign-gold-source");
+      if (foreignSrc) {
+        foreignSrc.appendChild(
+          document.createTextNode(
+            "純金量は量目×品位で算出。金色の棒が日本の小判、青色の棒が外国の金貨です。"
+          )
+        );
+        foreignSrc.appendChild(
+          makeSourceLinksInline([
+            ...kobanPickNames.map((name) => {
+              const c = data.coins.find((coin) => coin.name === name);
+              return c ? c.source : null;
+            }),
+            ...data.foreign_gold_coins.map((c) => c.source)
+          ])
+        );
+      }
+
+      const ftbody = document.getElementById("foreign-coins-tbody");
+      if (ftbody) {
+        ftbody.innerHTML = "";
+        data.foreign_gold_coins.forEach((c) => {
+          const pure = calcCoinMetalG(c);
+          ftbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: c.name })
+              ]),
+              el("td", { className: "nowrap", textContent: c.country }),
+              el("td", { className: "nowrap", textContent: c.years }),
+              el("td", {
+                className: "num",
+                textContent: `${formatNumber(c.weight_g, 4)} g`
+              }),
+              el("td", {
+                className: "num",
+                textContent: `${formatNumber(c.fineness_pct, 1)}%`
+              }),
+              el("td", { className: "num" }, [
+                el("strong", {
+                  textContent: `${formatNumber(pure, 2, 2)} g`
+                })
+              ]),
+              el("td", { textContent: c.note }),
+              el("td", { className: "nowrap" }, [makeSourceLink(c.source)])
+            ])
+          );
+        });
+      }
+    }
 
     // 2-3. 重量・含有金属計算機
     const coinSelect = document.getElementById("coin-select");
@@ -1110,6 +1398,88 @@
     }
     renderLtesTable("ltes-p1-tbody", 1879);
     renderLtesTable("ltes-p2-tbody", 1892);
+
+    // ---- グラフ（v1.2追加） ----
+    // 時期別・1両で買えた米の量（点データのため棒グラフ。線では結ばない）
+    const riceChart = document.getElementById("rice-chart");
+    if (riceChart) {
+      riceChart.innerHTML = "";
+      riceChart.appendChild(
+        buildHBarChart(
+          data.rice_kg_per_ryo.map((r) => ({
+            label: r.label,
+            sub: r.kg_note,
+            value: r.kg,
+            display: `${formatNumber(r.kg, 1)} kg`,
+            color: "#3d7a44"
+          })),
+          { ariaLabel: "時期別・1両で買えた米の量の棒グラフ", labelW: 150 }
+        )
+      );
+      const riceSrc = document.getElementById("rice-chart-source");
+      if (riceSrc) {
+        riceSrc.appendChild(
+          document.createTextNode(
+            "幕末の値は目安の幅（約15〜30kg）の中央値22.5kgで計算しています。時期ごとの事例値のため、棒グラフで示し線では結んでいません。"
+          )
+        );
+        riceSrc.appendChild(
+          makeSourceLinksInline(data.rice_kg_per_ryo.map((r) => r.source))
+        );
+      }
+    }
+
+    // LTES年次価格指数の折れ線グラフ
+    function renderLtesIndexChart(containerId, sourceId, block, yMax, yTicks) {
+      const container = document.getElementById(containerId);
+      if (!container || !block) return;
+      container.innerHTML = "";
+      container.appendChild(
+        buildLineChart({
+          xMin: block.years[0],
+          xMax: block.years[block.years.length - 1],
+          yMin: 0,
+          yMax,
+          yTicks,
+          yUnit: `価格指数（${block.base_year}年＝100）`,
+          endLabels: true,
+          ariaLabel: `LTES品目別価格指数の推移（${block.base_year}年基準）`,
+          xTicks: block.years
+            .filter((y, i) => i % 3 === 0 || i === block.years.length - 1)
+            .map((y) => ({ v: y, lines: [`${y}`] })),
+          series: block.series.map((s, i) => ({
+            label: s.item,
+            color: SERIES_COLORS[i % SERIES_COLORS.length],
+            points: s.values.map((v, j) => ({ x: block.years[j], y: v }))
+          }))
+        })
+      );
+      const srcEl = document.getElementById(sourceId);
+      if (srcEl) {
+        srcEl.appendChild(
+          document.createTextNode(
+            "LTES第8巻『物価』第4表の年次価格指数を、公式Excelファイルから機械抽出しました。"
+          )
+        );
+        srcEl.appendChild(makeSourceLinksInline([block.source]));
+      }
+    }
+    if (data.ltes_index_series) {
+      renderLtesIndexChart(
+        "ltes-index-p1-chart",
+        "ltes-index-p1-source",
+        data.ltes_index_series.p1,
+        200,
+        [0, 50, 100, 150, 200]
+      );
+      renderLtesIndexChart(
+        "ltes-index-p2-chart",
+        "ltes-index-p2-source",
+        data.ltes_index_series.p2,
+        350,
+        [0, 100, 200, 300]
+      );
+    }
   }
 
   // =========================================================

@@ -76,11 +76,49 @@
       <section class="section" aria-labelledby="koban-chart-heading">
         <div class="section-header">
           <h2 id="koban-chart-heading">小判の純金含有量の推移（改鋳による変化）</h2>
-          <p class="section-sub">小判のみを初鋳年順に並べ、1枚あたりの純金量（量目×品位）を比較</p>
+          <p class="section-sub">小判1枚あたりの純金量（量目×品位）を初鋳年の順に折れ線で表示。点は各改鋳の実測規格値で、点の間は変化の読み取りのための補助線です</p>
         </div>
 
         <div class="panel">
-          <div id="koban-chart" class="bar-chart-list"></div>
+          <div id="koban-chart"></div>
+          <p id="koban-chart-source" class="chart-source"></p>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="intl-heading">
+        <div class="section-header">
+          <h2 id="intl-heading">金銀比価の国際比較と外国の金貨</h2>
+          <p class="section-sub">開港期の日本と世界の金銀比価の差が、金貨流出の原因になりました</p>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-subheading">金銀比価 ― 金1gに対する銀の重さ（g）</h3>
+          <div id="ratio-chart"></div>
+          <p id="ratio-chart-source" class="chart-source"></p>
+          <div id="gold-outflow-notes" class="prose-notes"></div>
+        </div>
+
+        <div class="panel" style="margin-top:1rem;">
+          <h3 class="panel-subheading">純金量の比較 ― 小判と外国の金貨</h3>
+          <div id="foreign-gold-chart"></div>
+          <p id="foreign-gold-source" class="chart-source"></p>
+          <div class="table-wrap" style="margin-top:1rem;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th scope="col">金貨</th>
+                  <th scope="col">国</th>
+                  <th scope="col">発行時期</th>
+                  <th scope="col" class="num">量目（g）</th>
+                  <th scope="col" class="num">品位（%）</th>
+                  <th scope="col" class="num">純金量（g）</th>
+                  <th scope="col">備考</th>
+                  <th scope="col">出典</th>
+                </tr>
+              </thead>
+              <tbody id="foreign-coins-tbody"></tbody>
+            </table>
+          </div>
         </div>
       </section>
 
