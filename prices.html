@@ -23,7 +23,7 @@
         <span class="page-kicker">HISTORICAL PRICES, WAGES &amp; RATES</span>
         <h1>物価・賃金・相場の記録</h1>
         <p class="page-lead">
-          江戸時代の古文書や博物館資料に基づく品目別の価格事例、奉公人・職人の賃金事例、幕府が定めた公定相場、1両あたりの米購買力をまとめています。明治の賃金・価格事例と、長期経済統計（LTES）の品目別基準価格も収録しています。
+          江戸時代の古文書や博物館資料に基づく品目別の価格事例、奉公人・職人の賃金事例、幕府が定めた公定相場、1両あたりの米購買力をまとめています。大坂・堂島と各地の米価の年次系列（1600〜1867年）と、三井文庫の記録による三都市の時期別価格も収録しています。明治の賃金・価格事例と、長期経済統計（LTES）の品目別基準価格も収録しています。
         </p>
         <p id="prices-meta-note" class="coverage-note"></p>
       </section>
@@ -134,6 +134,79 @@
           <div id="rice-chart"></div>
           <p id="rice-chart-source" class="chart-source"></p>
         </div>
+      </section>
+
+      <section class="section" aria-labelledby="edo-rice-heading">
+        <div class="section-header">
+          <h2 id="edo-rice-heading">大坂・堂島と各地の米価（1600〜1867年）</h2>
+          <p class="section-sub">岩橋勝『近世日本物価史の研究』（1981）の各地米価の年次系列です。大坂・堂島は全国の米価の基準となった市場で、肥後米の相場が1701年から1867年までほぼ毎年たどれます。江戸の系列は幕府の公定換算価格で、両建ての値を公定相場（1両＝銀60匁）で銀匁に換算して重ねています。17世紀前半の大坂は別の研究（Kimura 1987）の系列で、1651〜1700年は大坂の年次値がありません。</p>
+        </div>
+
+        <div class="panel">
+          <div id="edo-rice-chart"></div>
+          <p id="edo-rice-chart-source" class="chart-source"></p>
+        </div>
+
+        <h3 style="margin-top:1.5rem;">各地の米価の時期別平均（1石あたり）</h3>
+        <p class="section-sub" style="margin-bottom:0.75rem;">同じ岩橋（1981）の年次系列から、地域ごとに時期別の平均を算出したものです。銀匁建ての地域と両建ての地域では単位が異なるため、値を直接比べることはできません。藩や幕府の「公定換算価格」は換算用の価格で、市場価格そのものではなく、年々の変動も市場より小さく出る傾向があると岩橋は指摘しています。</p>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">地域</th>
+                <th scope="col">価格の種別</th>
+                <th scope="col">単位</th>
+                <th scope="col" class="num">〜1700年</th>
+                <th scope="col" class="num">1701〜1750年</th>
+                <th scope="col" class="num">1751〜1800年</th>
+                <th scope="col" class="num">1801〜1850年</th>
+                <th scope="col" class="num">1851〜1867年</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="edo-rice-regional-tbody"></tbody>
+          </table>
+        </div>
+
+        <aside class="caveat-box" style="margin-top:1rem;" aria-label="米価系列の注意点">
+          <p style="margin:0 0 0.4rem;"><strong>この系列の注意点</strong></p>
+          <ul style="margin:0;padding-left:1.25rem;">
+            <li>大坂・堂島の1866年（慶応2年）の1,327匁は、幕末の混乱期の異常な高値です。平時の水準（18世紀はおおむね50〜70匁）とは切り離してご覧ください。</li>
+            <li>銀匁建ての価格は名目の値で、改鋳による銀貨の品位変化の影響を含みます。時期をまたいだ比較は目安としてご覧ください。</li>
+            <li>時期別平均は本サイトが年次値から算出した値で、平均に使った年数はデータに保持しています（5年分未満の期間は「―」としています）。</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="section" aria-labelledby="mitsui-heading">
+        <div class="section-header">
+          <h2 id="mitsui-heading">三都市の品目価格と日雇賃の時期別比較（三井文庫の記録）</h2>
+          <p class="section-sub">三井文庫編『近世後期における主要物価の動態』（1989）に収められた、三井家の京都・江戸・大坂の各店が記録した小売価格と日雇賃（いずれも銀匁建て）です。春・秋の平均価格から年平均を出し、時期ごとに平均した値を示します。18世紀の間はおおむね横ばいか下落していた価格が、1842年以降の時期に大きく跳ね上がる姿が三都市共通で読めます。</p>
+        </div>
+
+        <div class="meiji-subblock">
+          <h3>京都（三井京本店の記録）</h3>
+          <div class="table-wrap" id="mitsui-kyoto-wrap"></div>
+        </div>
+
+        <div class="meiji-subblock">
+          <h3>江戸（三井江戸店の記録）</h3>
+          <div class="table-wrap" id="mitsui-edo-wrap"></div>
+        </div>
+
+        <div class="meiji-subblock">
+          <h3>大坂（三井大坂店の記録）</h3>
+          <div class="table-wrap" id="mitsui-osaka-wrap"></div>
+        </div>
+
+        <aside class="caveat-box" style="margin-top:1rem;" aria-label="三井文庫データの注意点">
+          <p style="margin:0 0 0.4rem;"><strong>この表の注意点</strong></p>
+          <ul style="margin:0;padding-left:1.25rem;">
+            <li>値は三井家の各店が記録した小売価格で、各都市全体の代表価格ではありません。時期の列は資料が残っている期間に合わせているため、都市ごとに異なります（「1713」は単年の値）。</li>
+            <li>期間の平均は、年平均（春・秋の平均）が3年分以上ある品目だけを表示し、それ以外は「―」としています。</li>
+            <li>「麦」は原表の表記のままです。都市市場では小麦を指すとみられます（デジタル転記の作成者Bassinoの注記による）。大坂の表には日雇賃の記録がありません。</li>
+          </ul>
+        </aside>
       </section>
 
       <section class="section" aria-labelledby="meiji-heading">

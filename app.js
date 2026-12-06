@@ -355,8 +355,11 @@
         points: pts, fill: "none", stroke: s.color, "stroke-width": 2,
         "stroke-linejoin": "round", "stroke-linecap": "round"
       }));
+      const pointRadius = opts.pointRadius === undefined ? 3.2 : opts.pointRadius;
       s.points.forEach((p) => {
-        svg.appendChild(svgEl("circle", { cx: X(p.x), cy: Y(p.y), r: 3.2, fill: s.color }));
+        if (pointRadius > 0) {
+          svg.appendChild(svgEl("circle", { cx: X(p.x), cy: Y(p.y), r: pointRadius, fill: s.color }));
+        }
         if (p.pointLabel) {
           svg.appendChild(svgEl("text", {
             x: X(p.x), y: Y(p.y) - 9, "text-anchor": "middle", class: "chart-point-label",
@@ -364,7 +367,7 @@
           }));
         }
       });
-      if (opts.endLabels && s.points.length > 0) {
+      if (opts.endLabels && s.points.length > 0 && !s.noEndLabel) {
         const last = s.points[s.points.length - 1];
         endLabelQueue.push({ x: X(last.x) + 8, y: Y(last.y), color: s.color, text: `${s.label} ${formatNumber(last.y, 1)}` });
       }
@@ -1679,6 +1682,124 @@
         350,
         [0, 100, 200, 300]
       );
+    }
+
+    // ---- 江戸の米価の年次系列と各地の時期別平均（v1.6追加） ----
+    const edoRice = data.edo_rice_series;
+    if (edoRice) {
+      const chartEl = document.getElementById("edo-rice-chart");
+      if (chartEl) {
+        chartEl.innerHTML = "";
+        chartEl.appendChild(
+          buildLineChart({
+            xMin: 1600,
+            xMax: 1870,
+            yMin: 0,
+            yMax: 1400,
+            yTicks: [0, 200, 400, 600, 800, 1000, 1200, 1400],
+            yUnit: "米1石の価格（銀匁）",
+            endLabels: true,
+            pointRadius: 0,
+            ariaLabel: "大坂・堂島と江戸の米価の推移（1600〜1867年）の折れ線グラフ",
+            xTicks: [1600, 1650, 1700, 1750, 1800, 1850].map((y) => ({ v: y, lines: [`${y}`] })),
+            series: [
+              {
+                label: "大坂（17世紀前半）",
+                color: "#8aa87e",
+                noEndLabel: true,
+                points: edoRice.osaka_early.points.map(([x, y]) => ({ x, y }))
+              },
+              {
+                label: "大坂・堂島",
+                color: "#3d7a44",
+                points: edoRice.osaka.points.map(([x, y]) => ({
+                  x,
+                  y,
+                  pointLabel: x === 1866 ? "1866年 1,327匁" : undefined
+                }))
+              },
+              {
+                label: "江戸",
+                color: "#b83227",
+                points: edoRice.edo.points.map(([x, y]) => ({ x, y: Math.round(y * 600) / 10 }))
+              }
+            ]
+          })
+        );
+      }
+      const srcEl = document.getElementById("edo-rice-chart-source");
+      if (srcEl) {
+        srcEl.appendChild(
+          document.createTextNode(
+            "緑＝大坂・堂島、赤＝江戸、薄緑＝大坂（17世紀前半）。大坂・堂島（1701〜1867年）と江戸（1652〜1863年）は岩橋勝（1981）付表1の年次値、17世紀前半の大坂はKimura（1987）の年次値です。江戸は両建ての系列を公定相場1両＝銀60匁で換算して銀匁に揃えています（江戸の系列自体は幕府の公定換算価格です）。1651〜1700年の大坂は年次値がなく、線はつないでいません。"
+          )
+        );
+        srcEl.appendChild(makeSourceLinksInline(["S21", "S23"]));
+      }
+    }
+
+    const edoRegional = data.edo_rice_regional;
+    if (edoRegional) {
+      const tbody = document.getElementById("edo-rice-regional-tbody");
+      if (tbody) {
+        tbody.innerHTML = "";
+        edoRegional.rows.forEach((r) => {
+          tbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap", textContent: r.name }),
+              el("td", { textContent: r.kind }),
+              el("td", { className: "nowrap", textContent: r.unit === "ryo" ? "両／石" : "銀匁／石" }),
+              ...r.cells.map((c) =>
+                el("td", {
+                  className: "num",
+                  textContent: c ? formatNumber(c.mean, r.unit === "ryo" ? 2 : 1) : "―"
+                })
+              ),
+              el("td", { className: "nowrap" }, [makeSourceLink(edoRegional.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // ---- 三井文庫の時期別価格表（v1.6追加） ----
+    const mitsui = data.mitsui_period_prices;
+    if (mitsui) {
+      [
+        ["kyoto", "mitsui-kyoto-wrap"],
+        ["edo", "mitsui-edo-wrap"],
+        ["osaka", "mitsui-osaka-wrap"]
+      ].forEach(([city, wrapId]) => {
+        const wrap = document.getElementById(wrapId);
+        const block = mitsui[city];
+        if (!wrap || !block) return;
+        wrap.innerHTML = "";
+        const periodLabel = (p) => (p.includes("–") ? p.replace("–", "〜") : `${p}年`);
+        const thead = el("thead", {}, [
+          el("tr", {}, [
+            el("th", { scope: "col", textContent: "品目" }),
+            el("th", { scope: "col", textContent: "単位" }),
+            ...block.periods.map((p) =>
+              el("th", { scope: "col", className: "num", textContent: periodLabel(p) })
+            ),
+            el("th", { scope: "col", textContent: "出典" })
+          ])
+        ]);
+        const tbody = el("tbody", {});
+        block.items.forEach((it) => {
+          tbody.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap", textContent: it.item }),
+              el("td", { className: "nowrap", textContent: it.unit }),
+              ...it.cells.map((c) =>
+                el("td", { className: "num", textContent: c ? formatNumber(c.mean, 1) : "―" })
+              ),
+              el("td", { className: "nowrap" }, [makeSourceLink(mitsui.source)])
+            ])
+          );
+        });
+        wrap.appendChild(el("table", { className: "data-table" }, [thead, tbody]));
+      });
     }
 
     // ---- 米1俵価格の長期推移（v1.3追加、v1.4で全58点に差し替え） ----
