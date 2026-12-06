@@ -1058,3 +1058,17 @@ table.data-table tr.group-row th {
     font-size: 0.88rem;
   }
 }
+
+/* Meiji section (v1.1) */
+.meiji-subblock {
+  margin-top: 2.2rem;
+}
+
+.meiji-subblock h3 {
+  font-size: 1.12rem;
+  margin-bottom: 0.6rem;
+}
+
+.meiji-subblock .caveat-box {
+  margin-bottom: 1rem;
+}

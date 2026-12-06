@@ -1027,6 +1027,89 @@
         ])
       );
     });
+
+    // ---- 明治の価格・賃金（v1.1追加） ----
+    function formatYenExact(v) {
+      return `${String(v)} 円`;
+    }
+
+    // 1878年・柏原村の賃金（中村家勘定帳）
+    const mw = data.meiji_wages_1878;
+    if (mw) {
+      const h = document.getElementById("meiji-wages-1878-heading");
+      if (h) h.textContent = mw.heading;
+      const c = document.getElementById("meiji-wages-1878-caveat");
+      if (c) c.textContent = mw.caveat;
+      const tb = document.getElementById("meiji-wages-1878-tbody");
+      if (tb) {
+        tb.innerHTML = "";
+        mw.entries.forEach((e) => {
+          tb.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: e.item })
+              ]),
+              el("td", { className: "nowrap", textContent: e.amount }),
+              el("td", { textContent: e.detail }),
+              el("td", { className: "nowrap" }, [makeSourceLink(mw.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // 1891年・濃尾地震直後の名古屋（災害時価格）
+    const mn = data.meiji_nagoya_1891;
+    if (mn) {
+      const h = document.getElementById("meiji-nagoya-1891-heading");
+      if (h) h.textContent = mn.heading;
+      const c = document.getElementById("meiji-nagoya-1891-caveat");
+      if (c) c.textContent = mn.caveat;
+      const tb = document.getElementById("meiji-nagoya-1891-tbody");
+      if (tb) {
+        tb.innerHTML = "";
+        mn.entries.forEach((e) => {
+          tb.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: e.item })
+              ]),
+              el("td", { className: "nowrap", textContent: e.kind }),
+              el("td", { className: "nowrap", textContent: e.amount }),
+              el("td", { textContent: e.detail }),
+              el("td", { className: "nowrap" }, [makeSourceLink(mn.source)])
+            ])
+          );
+        });
+      }
+    }
+
+    // LTES品目別基準価格（第I期=1879年基準／第II期=1892年基準）
+    function renderLtesTable(tbodyId, baseYear) {
+      const tb = document.getElementById(tbodyId);
+      if (!tb || !data.meiji_ltes_prices) return;
+      tb.innerHTML = "";
+      data.meiji_ltes_prices
+        .filter((e) => e.base_year === baseYear)
+        .forEach((e) => {
+          tb.appendChild(
+            el("tr", {}, [
+              el("td", { className: "nowrap" }, [
+                el("strong", { textContent: e.item })
+              ]),
+              el("td", { className: "nowrap", textContent: e.unit }),
+              el("td", { textContent: e.detail }),
+              el("td", {
+                className: "num",
+                textContent: formatYenExact(e.price_yen)
+              }),
+              el("td", { className: "nowrap" }, [makeSourceLink(e.source)])
+            ])
+          );
+        });
+    }
+    renderLtesTable("ltes-p1-tbody", 1879);
+    renderLtesTable("ltes-p2-tbody", 1892);
   }
 
   // =========================================================

@@ -4,7 +4,7 @@
 const MONEY_DATA = {
   meta: {
     title: "両・文・匁 ― 日本史購買力データベース",
-    coverage: "江戸時代（主に18世紀〜19世紀前半）を中心に、明治への橋渡し（新貨条例）まで",
+    coverage: "江戸時代（主に18世紀〜19世紀前半）を中心に、明治の賃金・価格事例と、新貨条例による「円」への接続まで",
     note: "価格は「ある時点・ある場所」の事例です。時期・場所で大きく変わります。"
   },
 
@@ -17,7 +17,10 @@ const MONEY_DATA = {
     { id: "S6", label: "四日市市立博物館 展示ガイド「貨幣の重さ」", url: "http://guidance.city.yokkaichi.mie.jp/hakubutsukan/en/3478.html" },
     { id: "S7", label: "国土交通省「公共工事設計労務単価」東京都・大工 30,400円/日（令和7年3月適用、府中市公表資料で確認）", url: "https://www.city.fuchu.tokyo.jp/gyosei/kekaku/singikyogi/gyosei/koukeiyakushingi/koukeiyaku8-2.files/02-03.pdf" },
     { id: "S8", label: "総務省統計局「小売物価統計調査」うるち米（単一原料米・コシヒカリ以外）5kg 東京都区部 2025年平均 4,768円", url: "https://www.e-stat.go.jp/stat-search/files?page=1&layout=datalist&cycle=1&year=20250&month=24101212&kikan=00200&toukei=00200571&tstat=000000680001&result_back=1&result_page=1&tclass1val=0&stat_infid=000040390901" },
-    { id: "S9", label: "早稲田大学WINPECワーキングペーパー（新貨条例で1両=1円。日本銀行金融研究所貨幣博物館『貨幣博物館常設展示図録』2017を引用）", url: "https://www.waseda.jp/fpse/winpec/assets/uploads/2024/09/79722f0b1f96cf0dc263031c165403e4.pdf" }
+    { id: "S9", label: "早稲田大学WINPECワーキングペーパー（新貨条例で1両=1円。日本銀行金融研究所貨幣博物館『貨幣博物館常設展示図録』2017を引用）", url: "https://www.waseda.jp/fpse/winpec/assets/uploads/2024/09/79722f0b1f96cf0dc263031c165403e4.pdf" },
+    { id: "S10", label: "信州デジタルコモンズ（県立長野図書館）所蔵「中村家勘定帳」（1878年・長野県上水内郡柏原村の農村家計の記録）", url: "https://shinshu-dcommons.pref.nagano.lg.jp/" },
+    { id: "S11", label: "『名古屋市史』（愛知県警察部『震災記録』に基づく、1891年濃尾地震直後の名古屋の物価・賃金の記録）", url: "https://ndlsearch.ndl.go.jp/books/R100000002-I000001474577" },
+    { id: "S12", label: "一橋大学経済研究所「長期経済統計データベース（LTES）」第8巻『物価』第4表「品目別ウェイト，基準価格および価格指数」（大川一司ほか編『長期経済統計 第8巻 物価』東洋経済新報社）", url: "https://d-infra.ier.hit-u.ac.jp/Japanese/ltes/a000.html" }
   ],
 
   // 三貨の公定相場（幕府が定めた交換比率。実際の相場は日々変動した）
@@ -97,7 +100,109 @@ const MONEY_DATA = {
 
   // 明治への橋渡し
   meiji_bridge: [
-    { text: "明治4年（1871年）の新貨条例で、従来の1両は新貨幣1円に相当すると定められた。ここから先は「円」の時代になる。", source: "S9" }
+    { text: "明治4年（1871年）の新貨条例で、従来の1両は新貨幣1円に相当すると定められた。ここから先は「円」の時代になる。", source: "S9" },
+    { text: "注意：この「1両＝1円」は、1871年（明治4年5月10日、太政官布告第267号）の新貨条例が定めた法令上の等価（純金1.5g＝1円）であり、市場の相場ではありません。当時は政府紙幣や藩札も並行して流通しており、単位の切替はあくまで法令上の換算です。実際の購買力のつながりは、明治の価格・賃金の事例（物価・賃金・相場のページ）でご覧ください。", source: "S9" }
+  ],
+
+  // 明治の賃金事例：1878年・長野県上水内郡柏原村、中村家勘定帳（単一の農村家計の記録）
+  meiji_wages_1878: {
+    heading: "1878年（明治11年）長野県柏原村の賃金 ― 中村家勘定帳",
+    caveat: "単一の農村家計（中村家）の勘定帳に基づく記録です。地域や家計による偏りがあり、当時の全国的な水準を代表するものではありません。",
+    source: "S10",
+    entries: [
+      { item: "土工の日当", amount: "12.5銭/日", detail: "20日分2円50銭" },
+      { item: "石工の日当", amount: "約26.5銭/日", detail: "29.5日分7円81銭8厘" },
+      { item: "女性雇人（氷蕎麦製造）の日当", amount: "5銭/日", detail: "1878年2月" }
+    ]
+  },
+
+  // 明治の価格・賃金事例：1891年10月・名古屋、濃尾地震直後（すべて災害時価格）
+  meiji_nagoya_1891: {
+    heading: "1891年（明治24年）濃尾地震直後の名古屋 ― 災害時の価格と賃金",
+    caveat: "濃尾地震（1891年10月28日）直後の災害時価格です。いずれも平常時の価格ではなく、平常価格の参考にはなりません。",
+    source: "S11",
+    entries: [
+      { item: "白米", kind: "価格", amount: "1升 8銭 → 9銭2厘", detail: "1891年10月30日。便乗値上げで12銭5厘の店もあり、警察が説諭した" },
+      { item: "タバコ", kind: "価格", amount: "2銭 → 2銭5厘", detail: "" },
+      { item: "大工の日当", kind: "賃金", amount: "1円", detail: "災害時高騰。夜業・朝手伝い込みで2円。平常時の参考にはならない" },
+      { item: "日雇いの日当", kind: "賃金", amount: "50銭", detail: "夜業込みで1円" },
+      { item: "人力車運賃", kind: "価格", amount: "一里あたり10銭〜", detail: "災害時の統制運賃" }
+    ]
+  },
+
+  // 明治の品目別基準価格：LTES第8巻『物価』第4表（価格指数算出のための基準年の価格。東京中心の価格系列）
+  meiji_ltes_prices: [
+    { item: "白米", unit: "1石", detail: "白米・中。資料：『東京府統計書』『東京経済雑誌』", base_year: 1879, price_yen: 8.87, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "精麦", unit: "1石", detail: "裸麦。資料：『東京府統計書』", base_year: 1879, price_yen: 3.83, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "魚貝類（鮭・鱈）", unit: "100斤", detail: "卸売価格、鮭・鱈の平均。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 5.3, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "大豆", unit: "1石", detail: "中・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 5.7, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "小豆", unit: "1石", detail: "中・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 4, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "牛乳", unit: "1升", detail: "資料：金融研究会『我国商品相場統計表』", base_year: 1879, price_yen: 0.4, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "鶏卵", unit: "10貫", detail: "中・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 9.81, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "かつお節", unit: "1貫", detail: "土佐大節・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 1.63, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "きざみこんぶ", unit: "10斤", detail: "卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 0.29, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "醤油", unit: "1石", detail: "資料：『東京府統計書』", base_year: 1879, price_yen: 12.31, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "塩", unit: "1石", detail: "資料：『東京府統計書』", base_year: 1879, price_yen: 2.51, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "味噌", unit: "10貫", detail: "卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 1.45, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "酒", unit: "1石", detail: "資料：『東京府統計書』", base_year: 1879, price_yen: 17.37, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "茶", unit: "1貫", detail: "資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 1.67, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "くり綿", unit: "1貫", detail: "上阪上銘・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 1.33, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "被服費：木綿", unit: "1反", detail: "三河生白木綿（1反幅）・卸売価格。資料：金融研究会『我国商品相場統計表』", base_year: 1879, price_yen: 0.373, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "被服費：かなきん", unit: "1反", detail: "三幅かなきん（幅44cm×長46ヤール）・卸売価格。資料：金融研究会『我国商品相場統計表』", base_year: 1879, price_yen: 3.99, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "被服費：麻", unit: "30貫", detail: "岡地最上・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 70, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "和服仕立て工賃", unit: "1日", detail: "東京市内中等。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 0.45, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "織物職工賃", unit: "1日", detail: "東京市内中等。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 0.163, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "家賃", unit: "1ヵ月", detail: "東京市内下等。資料：簡易保険局『物価及賃銀に関する調査』", base_year: 1879, price_yen: 0.773, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "住宅修繕費：畳表", unit: "10枚", detail: "備後引通し・卸売価格。資料：金融研究会『我国商品相場統計表』", base_year: 1879, price_yen: 2.9, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "住宅修繕費：大工賃金", unit: "1人1日", detail: "東京市内中等。大工・屋根職・畳職・建具職・壁職の平均。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 0.524, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "光熱費：木炭", unit: "10貫", detail: "資料：『東京府統計書』", base_year: 1879, price_yen: 0.832, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "光熱費：薪", unit: "10貫", detail: "資料：『東京府統計書』", base_year: 1879, price_yen: 0.284, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "光熱費：灯油", unit: "1箱（2かん、1かん＝18リットル）", detail: "チャスター・卸売価格。資料：金融研究会『我国商品相場統計表』", base_year: 1879, price_yen: 2.67, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "入浴料", unit: "大人1回", detail: "東京市内。資料：簡易保険局『物価及賃銀に関する調査』", base_year: 1879, price_yen: 0.0105, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "新聞", unit: "1ヵ月", detail: "東京日日新聞。資料：『東京日日新聞70年史』", base_year: 1879, price_yen: 0.7, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "運賃", unit: "―", detail: "価格指数算出のための基準額。1889年以降は旅客運賃、1888年以前は貨物運賃。資料：『鉄道要覧』", base_year: 1879, price_yen: 100, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "半紙", unit: "6貫（12,000枚）", detail: "駿河・卸売価格。資料：『貨幣制度調査会報告』", base_year: 1879, price_yen: 5.65, period: "第I期（1879〜1893年）", source: "S12" },
+    { item: "白米", unit: "1石", detail: "混砂搗・中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 9.475, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "小麦粉", unit: "1貫", detail: "中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.296, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "いわし", unit: "1貫", detail: "卸売価格。資料：農商務省『農商務省統計表』", base_year: 1892, price_yen: 0.144, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "かつお", unit: "1貫", detail: "卸売価格。資料：農商務省『農商務省統計表』", base_year: 1892, price_yen: 0.194, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "牛肉", unit: "1斤", detail: "牝肉・中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.22, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "牛乳", unit: "1升", detail: "資料：金融研究会『我国商品相場統計表』", base_year: 1892, price_yen: 0.3, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "鶏卵", unit: "10貫", detail: "上海玉。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 9.571, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "大豆", unit: "1石", detail: "鶴ノ子。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 6.325, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "小豆", unit: "1石", detail: "北海道産・中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 6.258, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "スルメ", unit: "1斤", detail: "資料：農商務省『農商務省統計表』（1914年以降は1貫）", base_year: 1892, price_yen: 0.131, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "豆腐", unit: "100匁", detail: "資料：全国豆腐油揚協会連合会資料", base_year: 1892, price_yen: 0.01, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "たくあん", unit: "1本", detail: "中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.018, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "醤油", unit: "1樽（8.5〜9升）", detail: "中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 1.367, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "砂糖", unit: "1斤", detail: "天光。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.092, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "味噌", unit: "1貫", detail: "麦こうじ。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.222, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "塩", unit: "1俵（2斗8升）", detail: "赤穂（1892〜1907年）。時期により銘柄・単位が変わる。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.341, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "清酒", unit: "4斗", detail: "地回り・卸売価格。資料：金融研究会『我国商品相場統計表』", base_year: 1892, price_yen: 3.65, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "ビール", unit: "1本", detail: "資料：朝日ビール株式会社資料", base_year: 1892, price_yen: 0.14, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "茶", unit: "1貫", detail: "山城近江・中。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 2.083, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：木綿", unit: "1反", detail: "三河連城。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.365, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：かなきん", unit: "1反", detail: "赤牡丹。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 2.488, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：打ち綿", unit: "10反", detail: "40匁掛青梅。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.788, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：真綿", unit: "100匁", detail: "2等。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 1.394, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：絹裏地", unit: "100匁", detail: "糸好武州生目。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 5.095, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：縮緬", unit: "100匁", detail: "小幅生目。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 4.209, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：綿糸", unit: "100匁", detail: "和紺稀亀。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.259, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "被服費：絹糸", unit: "100匁", detail: "並ぬい糸。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 4.046, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "住宅修繕費：畳表", unit: "1枚", detail: "備中早島。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.218, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "住宅修繕費：大工賃金", unit: "1人1日", detail: "資料：金融研究会『我国商品相場統計表』", base_year: 1892, price_yen: 0.5, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "水道費", unit: "1年間", detail: "定額専用1栓。資料：東京市水道局『給水条例集録』", base_year: 1892, price_yen: 5, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "光熱費：木炭", unit: "1俵", detail: "常州ナラ堅炭。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.243, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "光熱費：薪", unit: "1把", detail: "常州クヌギ6本締め。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 0.187, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "光熱費：電灯", unit: "1ヵ月", detail: "10燭光。資料：東京電力資料", base_year: 1892, price_yen: 0.7, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "光熱費：石油", unit: "1箱", detail: "チャスター。資料：大蔵省『東京小売商品平均相場調』", base_year: 1892, price_yen: 1.757, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "石鹸", unit: "1ダース", detail: "輸出用化粧石けん。資料：『日本貿易精覧』", base_year: 1892, price_yen: 2.47, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "入浴料", unit: "大人1回", detail: "資料：金融研究会『我国商品相場統計表』", base_year: 1892, price_yen: 0.0126, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "理髪代", unit: "大人1回", detail: "大人調髪。資料：日本理容器研究会資料", base_year: 1892, price_yen: 0.1, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "半紙", unit: "1束（20枚）", detail: "資料：商工省『商工省統計表』", base_year: 1892, price_yen: 0.16, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "交通：汽車", unit: "1kmあたり", detail: "80kmまでの旅客運賃。資料：『鉄道要覧』", base_year: 1892, price_yen: 0.0063, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "新聞", unit: "1ヵ月", detail: "毎日新聞。資料：『毎日新聞70年史』", base_year: 1892, price_yen: 0.28, period: "第II期（1892〜1925年）", source: "S12" },
+    { item: "タバコ：刻み", unit: "百斤", detail: "1892〜1907年。資料：農商務省『農商務省統計表』", base_year: 1892, price_yen: 21.96, period: "第II期（1892〜1925年）", source: "S12" }
   ],
 
   // 現代の基準価格（計算機の初期値）。公的統計に基づくものと、仮置き（provisional）を区別する
