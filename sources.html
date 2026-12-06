@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>出典と解説 | 両・文・匁 ― 日本史購買力データベース</title>
+  <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY9E6YLPBM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZY9E6YLPBM');
+</script>
+</head>
+<body data-page="sources">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="page-intro">
+        <span class="page-kicker">METHODOLOGY &amp; SOURCES</span>
+        <h1>出典と解説 ― このサイトの見方</h1>
+        <p class="page-lead">
+          収録データの読み方、計算方法の前提、公的統計と仮置き値の区別、一次資料・参考機関の一覧、および現時点で未収録の範囲を明記します。
+        </p>
+        <p class="coverage-note">対象範囲：<span id="sources-coverage"></span></p>
+      </section>
+
+      <section class="section" aria-labelledby="how-to-read-heading">
+        <div class="section-header">
+          <h2 id="how-to-read-heading">このサイトの見方</h2>
+        </div>
+
+        <div class="prose-grid">
+          <article class="prose-card">
+            <h3>1. なぜ3つの基準を並べて計算するのか</h3>
+            <p>
+              江戸時代と現代では、産業構造・税の仕組み・技術水準・生活必需品の構成が大きく異なります。そのため、同じ「1両」でも、何を比較の軸に置くかによって現代換算額は大きく開きます。当サイトでは単一の「換算率」を示さず、性質の異なる「米」「賃金」「物品」の3つの基準を並べて提示しています。
+            </p>
+            <p id="sources-standards-detail" style="margin-top:0.55rem;color:var(--ink-muted);"></p>
+          </article>
+
+          <article class="prose-card">
+            <h3>2. 歴史価格は「ある時点・ある場所」の事例</h3>
+            <p>
+              掲載している品目価格や賃金は、江戸・武蔵国・関東農村など、特定の史料に残された個別記録です。江戸時代は長く、凶作・豊作、都市と農村、改鋳の前後によって物価も相場も大きく変動しました。物語や調べものの際は、時代設定や地域背景と照らし合わせて目安としてご覧ください。
+            </p>
+            <p id="sources-meta-note" style="margin-top:0.55rem;color:var(--ink-muted);"></p>
+          </article>
+
+          <article class="prose-card" style="grid-column: 1 / -1;">
+            <h3>3. 現代の基準価格と「仮置き」表示</h3>
+            <p>
+              購買力計算機で使う現代側の価格は、初期値として公的統計に基づく数値を優先採用していますが、公的統計に該当項目がない価格（外食のそばなど）には暫定的な仮定値を置き、「仮置き・推定値」と明示しています。すべての現代価格は計算機上で自由に変更できるため、ご自身の想定に合わせた試算が可能です。
+            </p>
+            <ul id="sources-modern-detail" style="margin:0.65rem 0 0;padding-left:1.25rem;font-size:0.88rem;color:var(--ink-muted);"></ul>
+          </article>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="sources-list-heading">
+        <div class="section-header">
+          <h2 id="sources-list-heading">出典一覧</h2>
+          <p class="section-sub">各ページの出典IDから該当資料へリンクしています</p>
+        </div>
+
+        <ol id="sources-list" class="sources-list"></ol>
+      </section>
+
+      <section class="section" aria-labelledby="not-covered-heading">
+        <div class="section-header">
+          <h2 id="not-covered-heading">未収録項目・今後の課題</h2>
+          <p class="section-sub">出典の一貫性を保つため、根拠資料の整理が済んでいない項目は意図的に除外しています</p>
+        </div>
+
+        <div class="panel">
+          <p style="margin-top:0;">
+            本データベースは「出典を確認できた数値のみを収録する」という方針をとっているため、以下の項目は現バージョンには収録していません。
+          </p>
+          <ul class="not-covered-list">
+            <li><strong>銭湯（湯屋）の入浴料：</strong>年代や対象（大人・子ども等）による変動の整理と原典突合が未了のため未収録です。</li>
+            <li><strong>天保通宝（当百銭）の仕様データ：</strong>規定量目や実測値・素材構成の典拠整理が完了していないため未収録です。</li>
+            <li><strong>大坂堂島米会所の米価時系列データ：</strong>年次・季節ごとの長期米価推移は本サイトの範囲外としています。</li>
+            <li><strong>明治期の品目別物価データ：</strong>新貨条例による制度上の接続説明のみを扱い、明治以降の個別商品価格は未収録です。</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

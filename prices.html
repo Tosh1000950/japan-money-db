@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物価・賃金・相場 | 両・文・匁 ― 日本史購買力データベース</title>
+  <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY9E6YLPBM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZY9E6YLPBM');
+</script>
+</head>
+<body data-page="prices">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="page-intro">
+        <span class="page-kicker">HISTORICAL PRICES, WAGES &amp; RATES</span>
+        <h1>物価・賃金・相場の記録</h1>
+        <p class="page-lead">
+          江戸時代の古文書や博物館資料に基づく品目別の価格事例、奉公人・職人の賃金事例、幕府が定めた公定相場、1両あたりの米購買力をまとめています。
+        </p>
+        <p id="prices-meta-note" class="coverage-note"></p>
+      </section>
+
+      <section class="section" aria-labelledby="prices-heading">
+        <div class="section-header">
+          <h2 id="prices-heading">品目別価格一覧</h2>
+          <p class="section-sub">品目名・時期・地域・史料名で絞り込みや価格順の並べ替えができます</p>
+        </div>
+
+        <div class="table-toolbar">
+          <div class="filter-box">
+            <label class="control-label" for="prices-filter">絞り込み検索：</label>
+            <input id="prices-filter" type="search" placeholder="品目・地域・史料名など">
+          </div>
+          <div id="prices-count" class="filter-count"></div>
+        </div>
+
+        <div class="table-wrap">
+          <div id="prices-caption" class="table-caption-bar"></div>
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">品目</th>
+                <th scope="col">単位</th>
+                <th id="th-price-mon" scope="col" class="num" aria-sort="none">
+                  <button id="sort-price-btn" type="button" class="sort-btn">
+                    <span>価格（文）</span>
+                    <span id="sort-price-indicator" class="sort-indicator" aria-hidden="true">↕</span>
+                  </button>
+                </th>
+                <th id="th-one-ryo-buys" scope="col" class="num">1両で買える目安</th>
+                <th scope="col">時期</th>
+                <th scope="col">地域</th>
+                <th scope="col">原史料</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="prices-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="wages-heading">
+        <div class="section-header">
+          <h2 id="wages-heading">賃金の事例</h2>
+          <p class="section-sub">職人・奉公人などの日給および年給の記録</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">項目</th>
+                <th scope="col">賃金・支給額</th>
+                <th scope="col">詳細・出典史料</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="wages-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="rates-heading">
+        <div class="section-header">
+          <h2 id="rates-heading">三貨の公定交換相場</h2>
+          <p class="section-sub">幕府が定めた金・銀・銭の交換比率（実際の市場相場は日々変動しました）</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">時期区分</th>
+                <th scope="col" class="num">改定年</th>
+                <th scope="col" class="num">金1両＝銀（匁）</th>
+                <th scope="col" class="num">金1両＝銭（文）</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="rates-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="rice-heading">
+        <div class="section-header">
+          <h2 id="rice-heading">時期別・1両で買えた米の量</h2>
+          <p class="section-sub">計算機の「米基準」で参照している換算水準</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">時期</th>
+                <th scope="col" class="num">計算用換算値（kg）</th>
+                <th scope="col">史料上の目安表記</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="rice-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

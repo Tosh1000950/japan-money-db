@@ -1,0 +1,1130 @@
+// 両・文・匁 ― 日本史購買力データベース 共通ロジック・描画スクリプト
+// すべての歴史数値・基準値は data.js の MONEY_DATA から取得する。
+
+(function (global) {
+  "use strict";
+
+  const GRAMS_PER_KG = 1000;
+  const PERCENT_DIVISOR = 100;
+  const RICE_PACK_KG = 5; // modern_refs.rice_5kg の基準量（5kg）
+  const RYO_PRESETS = [1, 10, 100, 1000];
+  const SENRYO_TARGET_RYO = 1000;
+  const TEASER_ITEMS = ["そば", "団子", "豆腐", "卵", "傘", "酒"];
+
+  const NAV_ITEMS = [
+    { id: "index", href: "index.html", label: "購買力計算機" },
+    { id: "coins", href: "coins.html", label: "貨幣の仕様と重さ" },
+    { id: "prices", href: "prices.html", label: "物価・賃金・相場" },
+    { id: "sources", href: "sources.html", label: "出典と解説" }
+  ];
+
+  // 数値フォーマット用ヘルパー
+  function formatNumber(value, maxDecimals = 0, minDecimals = 0) {
+    if (!Number.isFinite(value)) return "—";
+    return new Intl.NumberFormat("ja-JP", {
+      minimumFractionDigits: minDecimals,
+      maximumFractionDigits: maxDecimals
+    }).format(value);
+  }
+
+  function formatYen(value) {
+    if (!Number.isFinite(value)) return "—";
+    return new Intl.NumberFormat("ja-JP", {
+      maximumFractionDigits: 0
+    }).format(Math.round(value));
+  }
+
+  function sanitizeNonNegative(val, fallback = 0) {
+    const num = Number(val);
+    if (!Number.isFinite(num) || num < 0) return fallback;
+    return num;
+  }
+
+  // 純粋計算ロジック（Node からの単体検証にも対応）
+  function getLateEdoRate(data) {
+    return data.rates.reduce((latest, current) =>
+      current.from_year > latest.from_year ? current : latest
+    );
+  }
+
+  function getWagePersonDaysEntry(data) {
+    return data.wages.find((w) => typeof w.person_days_per_ryo === "number");
+  }
+
+  function getSobaPriceEntry(data) {
+    return data.prices.find((p) => p.calculator_key === "soba");
+  }
+
+  function calcPurchasingPower(data, params) {
+    const ryo = sanitizeNonNegative(params.ryo, 0);
+    const riceEntry =
+      data.rice_kg_per_ryo.find((r) => r.period === params.ricePeriod) ||
+      data.rice_kg_per_ryo[0];
+    const rateEntry =
+      data.rates.find((r) => String(r.from_year) === String(params.rateYear)) ||
+      getLateEdoRate(data);
+    const wageEntry = getWagePersonDaysEntry(data);
+    const sobaEntry = getSobaPriceEntry(data);
+
+    const rice5kgPrice = sanitizeNonNegative(
+      params.rice5kgPrice,
+      data.modern_refs.rice_5kg.value
+    );
+    const carpenterDayPrice = sanitizeNonNegative(
+      params.carpenterDayPrice,
+      data.modern_refs.carpenter_day.value
+    );
+    const sobaPrice = sanitizeNonNegative(
+      params.sobaPrice,
+      data.modern_refs.soba.value
+    );
+
+    const riceKg = ryo * riceEntry.kg;
+    const riceYen = (riceKg / RICE_PACK_KG) * rice5kgPrice;
+
+    const personDays = ryo * wageEntry.person_days_per_ryo;
+    const wageYen = personDays * carpenterDayPrice;
+
+    const mon = ryo * rateEntry.ryo_to_mon;
+    const sobaCups = mon / sobaEntry.price_mon;
+    const sobaYen = sobaCups * sobaPrice;
+
+    return {
+      ryo,
+      riceEntry,
+      rateEntry,
+      wageEntry,
+      sobaEntry,
+      rice5kgPrice,
+      carpenterDayPrice,
+      sobaPrice,
+      rice: {
+        kg: riceKg,
+        yen: riceYen
+      },
+      wage: {
+        personDays,
+        yen: wageYen
+      },
+      goods: {
+        mon,
+        cups: sobaCups,
+        yen: sobaYen
+      }
+    };
+  }
+
+  function calcCoinMetalG(coin) {
+    if (coin.fineness_pct === null || coin.fineness_pct === undefined) {
+      return null;
+    }
+    return (coin.weight_g * coin.fineness_pct) / PERCENT_DIVISOR;
+  }
+
+  function calcCoinBatch(coin, rawCount) {
+    const count = sanitizeNonNegative(rawCount, 0);
+    const totalWeightG = coin.weight_g * count;
+    const totalWeightKg = totalWeightG / GRAMS_PER_KG;
+    const metalPerCoinG = calcCoinMetalG(coin);
+    const totalMetalG = metalPerCoinG === null ? null : metalPerCoinG * count;
+    const totalMetalKg = totalMetalG === null ? null : totalMetalG / GRAMS_PER_KG;
+    return {
+      count,
+      totalWeightG,
+      totalWeightKg,
+      metalPerCoinG,
+      totalMetalG,
+      totalMetalKg
+    };
+  }
+
+  // 1両あたりの枚数を額面文字列から導出（両建て・分建て貨幣のみ）
+  function getCoinsPerRyo(coin) {
+    const ryoMatch = coin.denom.match(/^(\d+)両$/);
+    if (ryoMatch) {
+      return 1 / Number(ryoMatch[1]);
+    }
+    const buMatch = coin.denom.match(/(\d+)枚で1両/);
+    if (buMatch) {
+      return Number(buMatch[1]);
+    }
+    return null;
+  }
+
+  function calcOneRyoBuys(priceMon, rateMon) {
+    if (!Number.isFinite(priceMon) || priceMon <= 0) return 0;
+    return Math.floor(rateMon / priceMon);
+  }
+
+  function uniqueSources(ids) {
+    const seen = new Set();
+    const result = [];
+    ids.forEach((id) => {
+      if (id && !seen.has(id)) {
+        seen.add(id);
+        result.push(id);
+      }
+    });
+    return result;
+  }
+
+  // DOM 構築ユーティリティ
+  function el(tag, attrs = {}, children = []) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(attrs)) {
+      if (val === null || val === undefined) continue;
+      if (key === "className") {
+        node.className = val;
+      } else if (key === "textContent") {
+        node.textContent = val;
+      } else if (key === "dataset" && typeof val === "object") {
+        for (const [dk, dv] of Object.entries(val)) {
+          node.dataset[dk] = dv;
+        }
+      } else if (key.startsWith("on") && typeof val === "function") {
+        node.addEventListener(key.slice(2).toLowerCase(), val);
+      } else {
+        node.setAttribute(key, String(val));
+      }
+    }
+    const list = Array.isArray(children) ? children : [children];
+    list.forEach((child) => {
+      if (child === null || child === undefined) return;
+      if (typeof child === "string" || typeof child === "number") {
+        node.appendChild(document.createTextNode(String(child)));
+      } else {
+        node.appendChild(child);
+      }
+    });
+    return node;
+  }
+
+  function makeSourceLink(sourceId) {
+    return el("a", {
+      className: "source-link",
+      href: `sources.html#${sourceId}`,
+      textContent: sourceId,
+      title: `出典 ${sourceId} の詳細を見る`
+    });
+  }
+
+  function makeSourceLinksInline(sourceIds, prefix = "出典：") {
+    const ids = uniqueSources(sourceIds);
+    const wrap = el("span", { className: "source-list-inline" });
+    wrap.appendChild(document.createTextNode(prefix));
+    if (ids.length === 0) {
+      wrap.appendChild(document.createTextNode("なし"));
+      return wrap;
+    }
+    ids.forEach((id) => wrap.appendChild(makeSourceLink(id)));
+    return wrap;
+  }
+
+  // 共通ヘッダー・フッター描画
+  function renderLayout(data, activePage) {
+    const header = document.getElementById("site-header");
+    if (header) {
+      header.innerHTML = "";
+      const brand = el("a", { className: "site-brand", href: "index.html" }, [
+        el("span", { className: "brand-title", textContent: data.meta.title }),
+        el("span", {
+          className: "brand-subtitle",
+          textContent: data.meta.coverage
+        })
+      ]);
+
+      const nav = el(
+        "nav",
+        { className: "site-nav", "aria-label": "メインナビゲーション" },
+        NAV_ITEMS.map((item) =>
+          el("a", {
+            className: `nav-link${item.id === activePage ? " is-active" : ""}`,
+            href: item.href,
+            textContent: item.label,
+            "aria-current": item.id === activePage ? "page" : null
+          })
+        )
+      );
+
+      header.appendChild(
+        el("div", { className: "container header-inner" }, [brand, nav])
+      );
+    }
+
+    const footer = document.getElementById("site-footer");
+    if (footer) {
+      footer.innerHTML = "";
+      footer.appendChild(
+        el("div", { className: "container footer-inner" }, [
+          el("p", {
+            style: "margin:0;",
+            textContent:
+              "出典は「出典と解説」ページにまとめています。各数値は参考用の推計値です。"
+          }),
+          el("a", { href: "sources.html", textContent: "出典と解説へ" })
+        ])
+      );
+    }
+  }
+
+  // =========================================================
+  // 1. トップページ（index.html）: 購買力計算機
+  // =========================================================
+  function initIndexPage(data) {
+    document.title = `${data.meta.title} | 江戸の1両は今のいくら？`;
+
+    const coverageEl = document.getElementById("meta-coverage");
+    if (coverageEl) {
+      coverageEl.textContent = `対象範囲：${data.meta.coverage}`;
+    }
+
+    const metaNoteEl = document.getElementById("meta-note-text");
+    if (metaNoteEl) {
+      metaNoteEl.textContent = data.meta.note;
+    }
+
+    const ryoInput = document.getElementById("input-ryo");
+    const presetContainer = document.getElementById("ryo-presets");
+    const riceSelect = document.getElementById("select-rice-period");
+    const rateSelect = document.getElementById("select-rate-era");
+    const modernRefsGrid = document.getElementById("modern-refs-grid");
+    const resetBtn = document.getElementById("btn-reset-modern");
+    const cardsGrid = document.getElementById("standards-grid");
+
+    // プリセットボタン生成
+    presetContainer.innerHTML = "";
+    const presetButtons = RYO_PRESETS.map((amount) => {
+      const btn = el("button", {
+        type: "button",
+        className: "btn btn-preset",
+        textContent: `${formatNumber(amount)}両`,
+        dataset: { ryo: String(amount) },
+        onClick: () => {
+          ryoInput.value = String(amount);
+          updateCalculator();
+        }
+      });
+      presetContainer.appendChild(btn);
+      return btn;
+    });
+
+    // 米基準の時期セレクト
+    riceSelect.innerHTML = "";
+    data.rice_kg_per_ryo.forEach((entry) => {
+      riceSelect.appendChild(
+        el("option", {
+          value: entry.period,
+          textContent: `${entry.label}（${entry.kg_note}）`
+        })
+      );
+    });
+    const defaultRice =
+      data.rice_kg_per_ryo.find((r) => r.period === "edo_midlate") ||
+      data.rice_kg_per_ryo[0];
+    riceSelect.value = defaultRice.period;
+
+    // 銭相場の時代セレクト
+    rateSelect.innerHTML = "";
+    data.rates.forEach((rate) => {
+      rateSelect.appendChild(
+        el("option", {
+          value: String(rate.from_year),
+          textContent: `${rate.label}：1両＝${formatNumber(rate.ryo_to_mon)}文`
+        })
+      );
+    });
+    const lateRate = getLateEdoRate(data);
+    rateSelect.value = String(lateRate.from_year);
+
+    // 現代の基準価格入力欄（rice_5kg, carpenter_day, soba）
+    const refOrder = [
+      { key: "rice_5kg", title: "現代の米価格" },
+      { key: "carpenter_day", title: "現代の大工日当" },
+      { key: "soba", title: "現代のそば価格" }
+    ];
+    const modernInputs = {};
+    modernRefsGrid.innerHTML = "";
+
+    refOrder.forEach(({ key, title }) => {
+      const ref = data.modern_refs[key];
+      const inputId = `input-modern-${key}`;
+      const input = el("input", {
+        type: "number",
+        id: inputId,
+        min: "0",
+        step: "1",
+        value: String(ref.value)
+      });
+      modernInputs[key] = input;
+
+      const statusBadge = el("span", {
+        className: `badge ${ref.provisional ? "badge-provisional" : "badge-official"}`,
+        textContent: ref.provisional ? "仮置き・推定値" : "公的統計"
+      });
+
+      const descParts = [el("span", { textContent: ref.label })];
+      if (ref.source) {
+        descParts.push(document.createTextNode(" "));
+        descParts.push(makeSourceLink(ref.source));
+      }
+
+      const box = el("div", { className: "modern-ref-item" }, [
+        el("div", { className: "modern-ref-top" }, [
+          el("label", {
+            className: "control-label",
+            for: inputId,
+            textContent: title
+          }),
+          statusBadge
+        ]),
+        el("div", { className: "modern-ref-input-row" }, [
+          input,
+          el("span", { className: "modern-ref-unit", textContent: ref.unit_label })
+        ]),
+        el("p", { className: "modern-ref-desc" }, descParts)
+      ]);
+      modernRefsGrid.appendChild(box);
+    });
+
+    function syncPresetHighlight() {
+      const currentVal = Number(ryoInput.value);
+      presetButtons.forEach((btn) => {
+        const match =
+          ryoInput.value.trim() !== "" && Number(btn.dataset.ryo) === currentVal;
+        btn.classList.toggle("is-selected", match);
+      });
+    }
+
+    function updateCalculator() {
+      syncPresetHighlight();
+      const res = calcPurchasingPower(data, {
+        ryo: ryoInput.value,
+        ricePeriod: riceSelect.value,
+        rateYear: rateSelect.value,
+        rice5kgPrice: modernInputs.rice_5kg.value,
+        carpenterDayPrice: modernInputs.carpenter_day.value,
+        sobaPrice: modernInputs.soba.value
+      });
+
+      const riceRef = data.modern_refs.rice_5kg;
+      const carpenterRef = data.modern_refs.carpenter_day;
+      const sobaRef = data.modern_refs.soba;
+
+      cardsGrid.innerHTML = "";
+
+      // Card 1: 米基準
+      const riceCard = el("article", { className: "standard-card is-rice" }, [
+        el("div", {}, [
+          el("div", { className: "card-tag-row" }, [
+            el("span", { className: "card-tag", textContent: "基準 1" }),
+            el("span", {
+              className: "badge badge-official",
+              textContent: res.riceEntry.label
+            })
+          ]),
+          el("h3", { textContent: "米基準（主食の購買力）" }),
+          el("p", { className: "card-value" }, [
+            el("span", { textContent: formatYen(res.rice.yen) }),
+            el("span", { className: "card-value-unit", textContent: "円" })
+          ]),
+          el("div", { className: "card-intermediate" }, [
+            document.createTextNode("買えた米の量："),
+            el("strong", {
+              textContent: `${formatNumber(res.rice.kg, 1)} kg`
+            }),
+            el("span", {
+              style: "display:block;font-size:0.8rem;color:var(--ink-muted);",
+              textContent: `基準：1両＝${res.riceEntry.kg_note}`
+            })
+          ])
+        ]),
+        el("div", {}, [
+          el("p", {
+            className: "card-formula",
+            textContent: `計算式：両数(${formatNumber(res.ryo, 4)}) × 1両あたり米量(${res.riceEntry.kg}kg) ÷ ${RICE_PACK_KG}kg × 現代の米${RICE_PACK_KG}kg価格(${formatYen(res.rice5kgPrice)}円)`
+          }),
+          el("div", { className: "card-footer" }, [
+            makeSourceLinksInline([res.riceEntry.source, riceRef.source])
+          ])
+        ])
+      ]);
+
+      // Card 2: 賃金基準
+      const wageCard = el("article", { className: "standard-card is-wage" }, [
+        el("div", {}, [
+          el("div", { className: "card-tag-row" }, [
+            el("span", { className: "card-tag", textContent: "基準 2" }),
+            el("span", {
+              className: "badge badge-official",
+              textContent: "大工の手間賃"
+            })
+          ]),
+          el("h3", { textContent: "賃金基準（労働の対価）" }),
+          el("p", { className: "card-value" }, [
+            el("span", { textContent: formatYen(res.wage.yen) }),
+            el("span", { className: "card-value-unit", textContent: "円" })
+          ]),
+          el("div", { className: "card-intermediate" }, [
+            document.createTextNode("雇えた大工の延べ日数："),
+            el("strong", {
+              textContent: `${formatNumber(res.wage.personDays, 1)} 人日`
+            }),
+            el("span", {
+              style: "display:block;font-size:0.8rem;color:var(--ink-muted);",
+              textContent: res.wageEntry.amount
+            })
+          ])
+        ]),
+        el("div", {}, [
+          el("p", {
+            className: "card-formula",
+            textContent: `計算式：両数(${formatNumber(res.ryo, 4)}) × 1両あたり大工手間(${res.wageEntry.person_days_per_ryo}人日) × 現代の大工日当(${formatYen(res.carpenterDayPrice)}円)`
+          }),
+          el("div", { className: "card-footer" }, [
+            makeSourceLinksInline([res.wageEntry.source, carpenterRef.source])
+          ])
+        ])
+      ]);
+
+      // Card 3: 物品基準（そば）
+      const goodsCard = el("article", { className: "standard-card is-goods" }, [
+        el("div", {}, [
+          el("div", { className: "card-tag-row" }, [
+            el("span", { className: "card-tag", textContent: "基準 3" }),
+            sobaRef.provisional
+              ? el("span", {
+                  className: "badge badge-provisional",
+                  textContent: "現代価格：仮置き"
+                })
+              : null
+          ]),
+          el("h3", {
+            textContent: `物品基準（${res.sobaEntry.item}の購買力）`
+          }),
+          el("p", { className: "card-value" }, [
+            el("span", { textContent: formatYen(res.goods.yen) }),
+            el("span", { className: "card-value-unit", textContent: "円" })
+          ]),
+          el("div", { className: "card-intermediate" }, [
+            document.createTextNode("銭換算・購入可能数："),
+            el("strong", {
+              textContent: `${formatNumber(res.goods.mon, 1)} 文`
+            }),
+            document.createTextNode(" ／ "),
+            el("strong", {
+              textContent: `${formatNumber(res.goods.cups, 2)} 杯`
+            }),
+            el("span", {
+              style: "display:block;font-size:0.8rem;color:var(--ink-muted);",
+              textContent: `${res.rateEntry.label}（1両＝${formatNumber(res.rateEntry.ryo_to_mon)}文）、${res.sobaEntry.item}${res.sobaEntry.unit}＝${res.sobaEntry.price_mon}文`
+            })
+          ])
+        ]),
+        el("div", {}, [
+          el("p", {
+            className: "card-formula",
+            textContent: `計算式：両数(${formatNumber(res.ryo, 4)}) × 銭相場(${formatNumber(res.rateEntry.ryo_to_mon)}文) ÷ 当時の${res.sobaEntry.item}(${res.sobaEntry.price_mon}文) × 現代の${res.sobaEntry.item}価格(${formatYen(res.sobaPrice)}円)`
+          }),
+          el("div", { className: "card-footer" }, [
+            makeSourceLinksInline([
+              res.rateEntry.source,
+              res.sobaEntry.source,
+              sobaRef.source
+            ])
+          ])
+        ])
+      ]);
+
+      cardsGrid.appendChild(riceCard);
+      cardsGrid.appendChild(wageCard);
+      cardsGrid.appendChild(goodsCard);
+    }
+
+    ryoInput.addEventListener("input", updateCalculator);
+    riceSelect.addEventListener("change", updateCalculator);
+    rateSelect.addEventListener("change", updateCalculator);
+    Object.values(modernInputs).forEach((inp) =>
+      inp.addEventListener("input", updateCalculator)
+    );
+    resetBtn.addEventListener("click", () => {
+      modernInputs.rice_5kg.value = String(data.modern_refs.rice_5kg.value);
+      modernInputs.carpenter_day.value = String(
+        data.modern_refs.carpenter_day.value
+      );
+      modernInputs.soba.value = String(data.modern_refs.soba.value);
+      updateCalculator();
+    });
+
+    updateCalculator();
+
+    // 明治への橋渡し（meiji_bridge）
+    const meijiWrap = document.getElementById("meiji-bridge-content");
+    if (meijiWrap) {
+      meijiWrap.innerHTML = "";
+      data.meiji_bridge.forEach((item) => {
+        meijiWrap.appendChild(
+          el("p", { style: "margin:0 0 0.4rem;" }, [
+            document.createTextNode(item.text + " "),
+            makeSourceLink(item.source)
+          ])
+        );
+      });
+    }
+
+    // 1両で買えたもの ティーザー
+    const teaserGrid = document.getElementById("teaser-grid");
+    const teaserSub = document.getElementById("teaser-sub");
+    if (teaserSub) {
+      teaserSub.textContent = `${lateRate.label}（1両＝${formatNumber(lateRate.ryo_to_mon)}文）での目安`;
+    }
+    if (teaserGrid) {
+      teaserGrid.innerHTML = "";
+      const selectedItems = TEASER_ITEMS.map((name) =>
+        data.prices.find((p) => p.item === name)
+      ).filter(Boolean);
+
+      selectedItems.forEach((p) => {
+        const qty = calcOneRyoBuys(p.price_mon, lateRate.ryo_to_mon);
+        teaserGrid.appendChild(
+          el("div", { className: "teaser-card" }, [
+            el("div", { className: "teaser-item", textContent: p.item }),
+            el("div", {
+              className: "teaser-qty",
+              textContent: `約 ${formatNumber(qty)}（${p.unit}あたり${p.price_mon}文）`
+            }),
+            el("div", { className: "teaser-meta" }, [
+              document.createTextNode(`${p.period}・${p.region} `),
+              makeSourceLink(p.source)
+            ])
+          ])
+        );
+      });
+    }
+  }
+
+  // =========================================================
+  // 2. 貨幣ページ（coins.html）
+  // =========================================================
+  function initCoinsPage(data) {
+    document.title = `貨幣の仕様と重さ | ${data.meta.title}`;
+
+    // 丁銀の秤量注記をデータから動的に表示
+    const choginSample = data.coins.find((c) => c.denom.includes("秤量"));
+    const choginNoteEl = document.getElementById("chogin-callout");
+    if (choginNoteEl && choginSample) {
+      choginNoteEl.innerHTML = "";
+      choginNoteEl.appendChild(
+        el("strong", { textContent: "丁銀（秤量銀貨）の重さについての注意：" })
+      );
+      choginNoteEl.appendChild(
+        document.createTextNode(
+          ` 丁銀は枚数ではなく重さで価値を測る秤量貨幣です。表および計算機の「${choginSample.weight_g}g」は${choginSample.denom}に基づく目安であり、実際の個体にはばらつきがあります。 `
+        )
+      );
+      choginNoteEl.appendChild(makeSourceLink(choginSample.source));
+    }
+
+    // 2-1. 貨幣スペック一覧表（金貨 / 銀貨 / 銭貨でグループ化）
+    const tbody = document.getElementById("coins-tbody");
+    const kindGroups = [
+      { kind: "金貨", heading: "金貨（小判・大判）", badge: "badge-gold" },
+      { kind: "銀貨", heading: "銀貨（丁銀・一分銀）", badge: "badge-silver" },
+      { kind: "銭貨", heading: "銭貨（寛永通宝）", badge: "badge-copper" }
+    ];
+
+    tbody.innerHTML = "";
+    kindGroups.forEach((group) => {
+      const groupCoins = data.coins.filter((c) => c.kind === group.kind);
+      if (groupCoins.length === 0) return;
+
+      tbody.appendChild(
+        el("tr", { className: "group-row" }, [
+          el("th", { colspan: "8", scope: "colgroup" }, [
+            el("span", {
+              className: `badge ${group.badge}`,
+              textContent: group.kind
+            }),
+            document.createTextNode(` ${group.heading}（${groupCoins.length}種）`)
+          ])
+        ])
+      );
+
+      groupCoins.forEach((coin) => {
+        const metalG = calcCoinMetalG(coin);
+        const isChogin = coin.denom.includes("秤量");
+        const weightCell = el("td", { className: "num" }, [
+          document.createTextNode(
+            isChogin
+              ? `約 ${formatNumber(coin.weight_g, 2)} g`
+              : `${formatNumber(coin.weight_g, 2)} g`
+          )
+        ]);
+        const finenessText =
+          coin.fineness_pct === null
+            ? "—"
+            : `${formatNumber(coin.fineness_pct, 1)}%`;
+        const metalText =
+          metalG === null ? "—" : `${formatNumber(metalG, 2, 2)} g`;
+
+        const noteChildren = [];
+        if (coin.note) {
+          noteChildren.push(document.createTextNode(coin.note));
+        } else if (isChogin) {
+          noteChildren.push(
+            document.createTextNode("重さは目安（秤量貨幣）")
+          );
+        } else {
+          noteChildren.push(document.createTextNode("—"));
+        }
+
+        const row = el("tr", {}, [
+          el("td", { className: "nowrap" }, [
+            el("strong", { textContent: coin.name })
+          ]),
+          el("td", { className: "nowrap" }, [
+            document.createTextNode(coin.denom),
+            isChogin
+              ? el("span", { className: "approx-flag", textContent: "目安" })
+              : null
+          ]),
+          el("td", {
+            className: "num",
+            textContent: `${coin.start_year}年`
+          }),
+          weightCell,
+          el("td", { className: "num", textContent: finenessText }),
+          el("td", { className: "num" }, [
+            el("strong", { textContent: metalText }),
+            metalG !== null
+              ? el("span", {
+                  style: "display:block;font-size:0.75rem;color:var(--ink-faint);",
+                  textContent: coin.main_metal
+                })
+              : null
+          ]),
+          el("td", { className: "note-cell" }, noteChildren),
+          el("td", { className: "nowrap" }, [makeSourceLink(coin.source)])
+        ]);
+        tbody.appendChild(row);
+      });
+    });
+
+    // 2-2. 小判の純金含有量推移（CSS横棒グラフ・小判のみ・初鋳年昇順）
+    const chartContainer = document.getElementById("koban-chart");
+    const kobanList = data.coins
+      .filter((c) => c.kind === "金貨" && c.name.includes("小判"))
+      .slice()
+      .sort((a, b) => a.start_year - b.start_year);
+
+    const maxGoldG = Math.max(...kobanList.map((c) => calcCoinMetalG(c)));
+    chartContainer.innerHTML = "";
+    kobanList.forEach((coin) => {
+      const goldG = calcCoinMetalG(coin);
+      const pct = maxGoldG > 0 ? (goldG / maxGoldG) * 100 : 0;
+      const row = el("div", { className: "bar-row" }, [
+        el("div", { className: "bar-label" }, [
+          el("span", { className: "bar-label-name", textContent: coin.name }),
+          el("span", {
+            className: "bar-label-year",
+            textContent: `${coin.start_year}年`
+          })
+        ]),
+        el(
+          "div",
+          {
+            className: "bar-track",
+            role: "img",
+            "aria-label": `${coin.name}の純金量 ${formatNumber(goldG, 2, 2)}グラム`
+          },
+          [
+            el("div", {
+              className: "bar-fill",
+              style: `width:${pct.toFixed(1)}%;`
+            })
+          ]
+        ),
+        el("div", { className: "bar-value" }, [
+          el("strong", { textContent: `${formatNumber(goldG, 2, 2)} g` }),
+          el("span", {
+            className: "bar-value-sub",
+            textContent: `(量目${formatNumber(coin.weight_g, 2)}g・品位${formatNumber(coin.fineness_pct, 1)}%)`
+          })
+        ])
+      ]);
+      chartContainer.appendChild(row);
+    });
+
+    // 2-3. 重量・含有金属計算機
+    const coinSelect = document.getElementById("coin-select");
+    const countInput = document.getElementById("coin-count");
+    const senryoBtn = document.getElementById("btn-senryo");
+    const senryoHint = document.getElementById("senryo-hint");
+    const calcChoginWarn = document.getElementById("coin-calc-chogin-warn");
+    const outWeightKg = document.getElementById("coin-out-weight-kg");
+    const outWeightG = document.getElementById("coin-out-weight-g");
+    const outMetalLabel = document.getElementById("coin-out-metal-label");
+    const outMetalVal = document.getElementById("coin-out-metal-val");
+    const outMetalSub = document.getElementById("coin-out-metal-sub");
+
+    coinSelect.innerHTML = "";
+    kindGroups.forEach((group) => {
+      const groupCoins = data.coins.filter((c) => c.kind === group.kind);
+      if (groupCoins.length === 0) return;
+      const optgroup = el("optgroup", { label: group.heading });
+      groupCoins.forEach((coin) => {
+        optgroup.appendChild(
+          el("option", {
+            value: coin.name,
+            textContent: `${coin.name}（${coin.denom}・${coin.start_year}年）`
+          })
+        );
+      });
+      coinSelect.appendChild(optgroup);
+    });
+
+    const defaultCoin =
+      data.coins.find((c) => c.name === "天保小判") || data.coins[0];
+    coinSelect.value = defaultCoin.name;
+
+    function getSelectedCoin() {
+      return (
+        data.coins.find((c) => c.name === coinSelect.value) || data.coins[0]
+      );
+    }
+
+    function updateCoinCalculator() {
+      const coin = getSelectedCoin();
+      const coinsPerRyo = getCoinsPerRyo(coin);
+      const batch = calcCoinBatch(coin, countInput.value);
+
+      // 千両箱プリセットボタンの挙動制御
+      if (coinsPerRyo !== null) {
+        const targetCount = SENRYO_TARGET_RYO * coinsPerRyo;
+        senryoBtn.disabled = false;
+        senryoBtn.textContent = `${formatNumber(SENRYO_TARGET_RYO)}両分（${formatNumber(targetCount)}枚）をセット`;
+        senryoHint.textContent = `※貨幣のみの重さです（千両箱の木箱自体の重さは含みません）。`;
+      } else {
+        senryoBtn.disabled = true;
+        senryoBtn.textContent = `${formatNumber(SENRYO_TARGET_RYO)}両分（両建て貨幣のみ対応）`;
+        senryoHint.textContent =
+          "※丁銀（秤量貨幣）や銭貨は時代・相場で換算枚数が変わるため、枚数を直接入力してください。";
+      }
+
+      // 丁銀注意表示
+      if (coin.denom.includes("秤量")) {
+        calcChoginWarn.hidden = false;
+        calcChoginWarn.textContent = `注意：${coin.name}は秤量貨幣のため、1枚あたりの量目（${coin.denom}＝約${coin.weight_g}g）は目安値です。実際の重さとは前後します。`;
+      } else {
+        calcChoginWarn.hidden = true;
+      }
+
+      // 総重量出力
+      const isChogin = coin.denom.includes("秤量");
+      const prefix = isChogin ? "約 " : "";
+      const kgText =
+        batch.totalWeightKg >= 0.1 || batch.totalWeightKg === 0
+          ? `${prefix}${formatNumber(batch.totalWeightKg, 1)} kg`
+          : `${prefix}${formatNumber(batch.totalWeightKg, 3)} kg`;
+      outWeightKg.textContent = kgText;
+      outWeightG.textContent = `${prefix}${formatNumber(batch.totalWeightG, 2)} g（${formatNumber(batch.count)}枚 × ${formatNumber(coin.weight_g, 2)}g）`;
+
+      // 主金属含有量出力
+      outMetalLabel.textContent = `総${coin.main_metal}含有量`;
+      if (batch.totalMetalG === null) {
+        outMetalVal.textContent = "算出対象外";
+        outMetalSub.textContent = `${coin.name}には品位（％）データが設定されていません（銅貨）。`;
+      } else {
+        outMetalVal.textContent =
+          batch.totalMetalG >= GRAMS_PER_KG
+            ? `${prefix}${formatNumber(batch.totalMetalKg, 1)} kg`
+            : `${prefix}${formatNumber(batch.totalMetalG, 2, 2)} g`;
+        outMetalSub.textContent = `${prefix}${formatNumber(batch.totalMetalG, 2, 2)} g（1枚あたり ${formatNumber(batch.metalPerCoinG, 2, 2)} g・品位 ${formatNumber(coin.fineness_pct, 1)}%）`;
+      }
+    }
+
+    coinSelect.addEventListener("change", updateCoinCalculator);
+    countInput.addEventListener("input", updateCoinCalculator);
+    senryoBtn.addEventListener("click", () => {
+      const coin = getSelectedCoin();
+      const coinsPerRyo = getCoinsPerRyo(coin);
+      if (coinsPerRyo !== null) {
+        countInput.value = String(SENRYO_TARGET_RYO * coinsPerRyo);
+        updateCoinCalculator();
+      }
+    });
+
+    document.querySelectorAll("[data-coin-count]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        countInput.value = btn.dataset.coinCount;
+        updateCoinCalculator();
+      });
+    });
+
+    updateCoinCalculator();
+  }
+
+  // =========================================================
+  // 3. 物価・賃金・相場ページ（prices.html）
+  // =========================================================
+  function initPricesPage(data) {
+    document.title = `物価・賃金・相場 | ${data.meta.title}`;
+
+    const metaNoteEl = document.getElementById("prices-meta-note");
+    if (metaNoteEl) {
+      metaNoteEl.textContent = data.meta.note;
+    }
+
+    const lateRate = getLateEdoRate(data);
+    const captionEl = document.getElementById("prices-caption");
+    if (captionEl) {
+      captionEl.textContent = `「1両で買える目安」は${lateRate.label}の公定相場（1両＝${formatNumber(lateRate.ryo_to_mon)}文）を基準に、端数切り捨て（整数）で算出しています。`;
+    }
+
+    const colRyoHeader = document.getElementById("th-one-ryo-buys");
+    if (colRyoHeader) {
+      colRyoHeader.textContent = `1両で買える目安（${formatNumber(lateRate.ryo_to_mon)}文・記載単位あたり）`;
+    }
+
+    const filterInput = document.getElementById("prices-filter");
+    const filterCount = document.getElementById("prices-count");
+    const pricesTbody = document.getElementById("prices-tbody");
+    const sortPriceBtn = document.getElementById("sort-price-btn");
+    const sortIndicator = document.getElementById("sort-price-indicator");
+    const thPrice = document.getElementById("th-price-mon");
+
+    // sortMode: "default" | "asc" | "desc"
+    let sortMode = "default";
+
+    function renderPricesTable() {
+      const query = filterInput.value.trim().toLowerCase();
+      let rows = data.prices.filter((item) => {
+        if (!query) return true;
+        return [item.item, item.unit, item.period, item.region, item.source_doc]
+          .join(" ")
+          .toLowerCase()
+          .includes(query);
+      });
+
+      if (sortMode === "asc") {
+        rows = rows.slice().sort((a, b) => a.price_mon - b.price_mon);
+      } else if (sortMode === "desc") {
+        rows = rows.slice().sort((a, b) => b.price_mon - a.price_mon);
+      }
+
+      filterCount.textContent = `${data.prices.length}件中 ${rows.length}件表示`;
+      pricesTbody.innerHTML = "";
+
+      if (rows.length === 0) {
+        pricesTbody.appendChild(
+          el("tr", {}, [
+            el("td", {
+              colspan: "8",
+              textContent: "条件に一致する品目が見つかりませんでした。"
+            })
+          ])
+        );
+        return;
+      }
+
+      rows.forEach((item) => {
+        const qty = calcOneRyoBuys(item.price_mon, lateRate.ryo_to_mon);
+        pricesTbody.appendChild(
+          el("tr", {}, [
+            el("td", { className: "nowrap" }, [
+              el("strong", { textContent: item.item })
+            ]),
+            el("td", { className: "nowrap", textContent: item.unit }),
+            el("td", {
+              className: "num",
+              textContent: `${formatNumber(item.price_mon)} 文`
+            }),
+            el("td", { className: "num" }, [
+              el("strong", { textContent: formatNumber(qty) })
+            ]),
+            el("td", { className: "nowrap", textContent: item.period }),
+            el("td", { className: "nowrap", textContent: item.region }),
+            el("td", { textContent: item.source_doc }),
+            el("td", { className: "nowrap" }, [makeSourceLink(item.source)])
+          ])
+        );
+      });
+    }
+
+    sortPriceBtn.addEventListener("click", () => {
+      if (sortMode === "default") {
+        sortMode = "asc";
+        sortIndicator.textContent = "▲";
+        thPrice.setAttribute("aria-sort", "ascending");
+      } else if (sortMode === "asc") {
+        sortMode = "desc";
+        sortIndicator.textContent = "▼";
+        thPrice.setAttribute("aria-sort", "descending");
+      } else {
+        sortMode = "default";
+        sortIndicator.textContent = "↕";
+        thPrice.setAttribute("aria-sort", "none");
+      }
+      renderPricesTable();
+    });
+
+    filterInput.addEventListener("input", renderPricesTable);
+    renderPricesTable();
+
+    // 賃金テーブル
+    const wagesTbody = document.getElementById("wages-tbody");
+    wagesTbody.innerHTML = "";
+    data.wages.forEach((w) => {
+      wagesTbody.appendChild(
+        el("tr", {}, [
+          el("td", { className: "nowrap" }, [
+            el("strong", { textContent: w.item })
+          ]),
+          el("td", { className: "nowrap", textContent: w.amount }),
+          el("td", { textContent: w.detail }),
+          el("td", { className: "nowrap" }, [makeSourceLink(w.source)])
+        ])
+      );
+    });
+
+    // 公定相場テーブル
+    const ratesTbody = document.getElementById("rates-tbody");
+    ratesTbody.innerHTML = "";
+    data.rates.forEach((r) => {
+      ratesTbody.appendChild(
+        el("tr", {}, [
+          el("td", { className: "nowrap" }, [
+            el("strong", { textContent: r.label })
+          ]),
+          el("td", { className: "num", textContent: `${r.from_year}年〜` }),
+          el("td", {
+            className: "num",
+            textContent: `${formatNumber(r.ryo_to_silver_momme)} 匁`
+          }),
+          el("td", {
+            className: "num",
+            textContent: `${formatNumber(r.ryo_to_mon)} 文`
+          }),
+          el("td", { className: "nowrap" }, [makeSourceLink(r.source)])
+        ])
+      );
+    });
+
+    // 米の購買力テーブル
+    const riceTbody = document.getElementById("rice-tbody");
+    riceTbody.innerHTML = "";
+    data.rice_kg_per_ryo.forEach((r) => {
+      riceTbody.appendChild(
+        el("tr", {}, [
+          el("td", { className: "nowrap" }, [
+            el("strong", { textContent: r.label })
+          ]),
+          el("td", {
+            className: "num",
+            textContent: `${formatNumber(r.kg, 1)} kg`
+          }),
+          el("td", { textContent: r.kg_note }),
+          el("td", { className: "nowrap" }, [makeSourceLink(r.source)])
+        ])
+      );
+    });
+  }
+
+  // =========================================================
+  // 4. 出典と解説ページ（sources.html）
+  // =========================================================
+  function initSourcesPage(data) {
+    document.title = `出典と解説 | ${data.meta.title}`;
+
+    // データ由来の動的解説数値・補足を差し込む
+    const coverageEl = document.getElementById("sources-coverage");
+    if (coverageEl) {
+      coverageEl.textContent = data.meta.coverage;
+    }
+    const noteEl = document.getElementById("sources-meta-note");
+    if (noteEl) {
+      noteEl.textContent = data.meta.note;
+    }
+
+    const wageRef = getWagePersonDaysEntry(data);
+    const sobaRef = getSobaPriceEntry(data);
+    const lateRate = getLateEdoRate(data);
+
+    const stdDescEl = document.getElementById("sources-standards-detail");
+    if (stdDescEl && wageRef && sobaRef) {
+      stdDescEl.textContent = `たとえば「米基準」は時期別の米購入量（${data.rice_kg_per_ryo.map((r) => `${r.label}＝${r.kg_note}`).join("／")}）を現代の米価格に置き換え、「賃金基準」は${wageRef.amount}という記録をもとに大工日当で換算し、「物品基準」は${sobaRef.item}${sobaRef.unit}＝${sobaRef.price_mon}文と銭相場（例：${lateRate.label}は1両＝${formatNumber(lateRate.ryo_to_mon)}文）から現代の${sobaRef.item}価格へ換算しています。`;
+    }
+
+    const modernDescEl = document.getElementById("sources-modern-detail");
+    if (modernDescEl) {
+      const calcRefKeys = ["rice_5kg", "carpenter_day", "soba"];
+      const items = calcRefKeys
+        .map((key) => data.modern_refs[key])
+        .filter(Boolean)
+        .map((ref) => {
+          const tag = ref.provisional ? "【仮置き】" : "【公的統計】";
+          return `${tag} ${ref.unit_label}（初期値 ${formatYen(ref.value)}円）：${ref.label}`;
+        });
+      modernDescEl.innerHTML = "";
+      items.forEach((line) => {
+        modernDescEl.appendChild(el("li", { textContent: line }));
+      });
+    }
+
+    // 出典一覧（id="S1" 等のアンカー付与）
+    const listEl = document.getElementById("sources-list");
+    listEl.innerHTML = "";
+    data.sources.forEach((src) => {
+      listEl.appendChild(
+        el("li", { id: src.id, className: "source-item" }, [
+          el("span", { className: "source-id-badge", textContent: src.id }),
+          el("div", { className: "source-body" }, [
+            el("div", { className: "source-title", textContent: src.label }),
+            el("div", { className: "source-url" }, [
+              el("a", {
+                href: src.url,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                textContent: src.url
+              })
+            ])
+          ])
+        ])
+      );
+    });
+  }
+
+  // エントリポイント
+  function bootstrap() {
+    if (typeof MONEY_DATA === "undefined") {
+      return;
+    }
+    const page = document.body.dataset.page || "index";
+    renderLayout(MONEY_DATA, page);
+
+    if (page === "index") {
+      initIndexPage(MONEY_DATA);
+    } else if (page === "coins") {
+      initCoinsPage(MONEY_DATA);
+    } else if (page === "prices") {
+      initPricesPage(MONEY_DATA);
+    } else if (page === "sources") {
+      initSourcesPage(MONEY_DATA);
+    }
+  }
+
+  // Node 検証用に計算関数を公開
+  global.MoneydbCalc = {
+    calcPurchasingPower,
+    calcCoinMetalG,
+    calcCoinBatch,
+    calcOneRyoBuys,
+    getCoinsPerRyo,
+    getLateEdoRate,
+    formatYen,
+    formatNumber
+  };
+
+  if (typeof document !== "undefined") {
+    document.addEventListener("DOMContentLoaded", bootstrap);
+  }
+})(typeof window !== "undefined" ? window : globalThis);

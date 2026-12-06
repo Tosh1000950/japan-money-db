@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>両・文・匁 ― 日本史購買力データベース</title>
+  <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY9E6YLPBM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZY9E6YLPBM');
+</script>
+</head>
+<body data-page="index">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="page-intro">
+        <span class="page-kicker">PURCHASING POWER CALCULATOR</span>
+        <h1>江戸の「1両」は今のいくら？</h1>
+        <p class="page-lead">
+          歴史小説の執筆や時代背景の調べもののために、江戸時代の貨幣価値を「米・賃金・日用品」という3つの異なるものさしで並列に試算できるデータベースです。
+        </p>
+        <p id="meta-coverage" class="coverage-note"></p>
+      </section>
+
+      <section class="section" aria-labelledby="calc-heading">
+        <div class="section-header">
+          <h2 id="calc-heading">購買力換算シミュレーター</h2>
+          <p class="section-sub">金額・時代条件・現代基準価格を変更すると3つの結果が連動します</p>
+        </div>
+
+        <div class="panel">
+          <div class="calc-controls">
+            <div class="control-group full-span">
+              <label class="control-label" for="input-ryo">換算したい金額（両）</label>
+              <div class="input-row">
+                <input id="input-ryo" class="input-ryo" type="number" min="0" step="any" value="1">
+                <span class="input-unit">両</span>
+                <div id="ryo-presets" class="preset-group" role="group" aria-label="金額プリセット"></div>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="select-rice-period">米基準の時代設定（1両で買えた米の量）</label>
+              <select id="select-rice-period"></select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="select-rate-era">物品基準の銭相場（公定比率）</label>
+              <select id="select-rate-era"></select>
+            </div>
+          </div>
+
+          <div class="modern-refs-box">
+            <div class="modern-refs-header">
+              <h3>現代の基準価格（自由に調整可能）</h3>
+              <button id="btn-reset-modern" type="button" class="btn btn-secondary">初期値に戻す</button>
+            </div>
+            <div id="modern-refs-grid" class="modern-refs-grid"></div>
+          </div>
+        </div>
+
+        <div id="standards-grid" class="standards-grid" aria-live="polite"></div>
+
+        <aside class="caveat-box" aria-label="換算結果の読み方に関する注意">
+          <h3>なぜ3つの金額がこれほど違うのか（必ずお読みください）</h3>
+          <ul>
+            <li>このサイトでは、性質の異なる3つの基準をあえて1つの金額にまとめず並列表示しています。時代をまたぐ貨幣価値の換算に<strong>「唯一の正解」は存在しません</strong>。</li>
+            <li>生産技術や税制、生活様式が現代と大きく異なるため、「主食（米）」「人の労働（大工手間）」「外食の一品（そば）」のどれを物差しにするかで換算額は数倍変わります。</li>
+            <li><span id="meta-note-text"></span></li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="section" aria-labelledby="meiji-heading">
+        <div class="section-header">
+          <h2 id="meiji-heading">明治への橋渡し（両から円へ）</h2>
+        </div>
+        <div id="meiji-bridge-content" class="bridge-box"></div>
+      </section>
+
+      <section class="section" aria-labelledby="teaser-heading">
+        <div class="section-header">
+          <h2 id="teaser-heading">1両で買えたもの（抜粋）</h2>
+          <p id="teaser-sub" class="section-sub"></p>
+        </div>
+        <div id="teaser-grid" class="teaser-grid"></div>
+        <div class="cta-row">
+          <a class="cta-link" href="prices.html">物価・賃金・相場の一覧をすべて見る</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

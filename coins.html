@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>貨幣の仕様と重さ | 両・文・匁 ― 日本史購買力データベース</title>
+  <link rel="stylesheet" href="style.css">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZY9E6YLPBM"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZY9E6YLPBM');
+</script>
+</head>
+<body data-page="coins">
+  <header id="site-header" class="site-header"></header>
+
+  <main class="site-main">
+    <div class="container">
+      <section class="page-intro">
+        <span class="page-kicker">COIN SPECIFICATIONS &amp; WEIGHT</span>
+        <h1>貨幣の仕様と重さ</h1>
+        <p class="page-lead">
+          江戸時代の金貨（小判・大判）、銀貨（丁銀・一分銀）、銭貨（寛永通宝）の規格・量目・品位と、改鋳に伴う純金量の変遷をまとめています。
+        </p>
+      </section>
+
+      <section class="section" aria-labelledby="coin-calc-heading">
+        <div class="section-header">
+          <h2 id="coin-calc-heading">貨幣の重量・含有金属計算機</h2>
+          <p class="section-sub">貨幣の種類と枚数から総重量と純金・純銀量を算出します</p>
+        </div>
+
+        <div class="panel">
+          <div class="calc-controls">
+            <div class="control-group">
+              <label class="control-label" for="coin-select">貨幣を選ぶ</label>
+              <select id="coin-select"></select>
+            </div>
+
+            <div class="control-group">
+              <label class="control-label" for="coin-count">枚数</label>
+              <div class="input-row">
+                <input id="coin-count" class="input-ryo" type="number" min="0" step="1" value="1">
+                <span class="input-unit">枚</span>
+                <div class="preset-group">
+                  <button type="button" class="btn" data-coin-count="1">1枚</button>
+                  <button type="button" class="btn" data-coin-count="10">10枚</button>
+                  <button type="button" class="btn" data-coin-count="100">100枚</button>
+                  <button id="btn-senryo" type="button" class="btn btn-shu">1,000両分</button>
+                </div>
+              </div>
+              <p id="senryo-hint" style="margin:0.3rem 0 0;font-size:0.8rem;color:var(--ink-muted);"></p>
+            </div>
+          </div>
+
+          <div id="coin-calc-chogin-warn" class="info-box" style="margin-top:1rem;" hidden></div>
+
+          <div class="coin-result-grid" aria-live="polite">
+            <div class="coin-stat-card">
+              <div class="coin-stat-label">総重量</div>
+              <div id="coin-out-weight-kg" class="coin-stat-val">—</div>
+              <div id="coin-out-weight-g" class="coin-stat-sub"></div>
+            </div>
+            <div class="coin-stat-card">
+              <div id="coin-out-metal-label" class="coin-stat-label">主金属含有量</div>
+              <div id="coin-out-metal-val" class="coin-stat-val">—</div>
+              <div id="coin-out-metal-sub" class="coin-stat-sub"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="koban-chart-heading">
+        <div class="section-header">
+          <h2 id="koban-chart-heading">小判の純金含有量の推移（改鋳による変化）</h2>
+          <p class="section-sub">小判のみを初鋳年順に並べ、1枚あたりの純金量（量目×品位）を比較</p>
+        </div>
+
+        <div class="panel">
+          <div id="koban-chart" class="bar-chart-list"></div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="coins-table-heading">
+        <div class="section-header">
+          <h2 id="coins-table-heading">収録貨幣スペック一覧</h2>
+          <p class="section-sub">金貨・銀貨・銭貨ごとの規定量目・品位・算出含有量</p>
+        </div>
+
+        <div id="chogin-callout" class="info-box" style="margin-bottom:1rem;"></div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th scope="col">貨幣名</th>
+                <th scope="col">額面</th>
+                <th scope="col" class="num">初鋳年</th>
+                <th scope="col" class="num">量目（g）</th>
+                <th scope="col" class="num">品位（%）</th>
+                <th scope="col" class="num">主金属含有量（g）</th>
+                <th scope="col">備考</th>
+                <th scope="col">出典</th>
+              </tr>
+            </thead>
+            <tbody id="coins-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="site-footer" class="site-footer"></footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
